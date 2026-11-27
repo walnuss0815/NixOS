@@ -452,6 +452,8 @@ in
         (tool "allow" "github_actions_get")
         (tool "allow" "github_get_job_logs")
         (tool "allow" "github_issue_read")
+        (tool "allow" "github_list_issues")
+        (tool "allow" "github_search_issues")
         (tool "allow" "github_list_pull_requests")
         (tool "allow" "github_search_pull_requests")
         (tool "allow" "github_pull_request_read")
@@ -462,9 +464,9 @@ in
         (tool "allow" "github_get_file_contents")
         (tool "allow" "github_search_repositories")
         # Stays on "ask": actions_run_trigger (re-run/cancel workflows);
-        # create_pull_request, update_pull_request, add_issue_comment
-        # (publish on GitHub); create_repository, fork_repository
-        # (create a repository on GitHub).
+        # create_pull_request, update_pull_request, add_issue_comment,
+        # issue_write (publish on GitHub); create_repository,
+        # fork_repository (create a repository on GitHub).
       ]
       ++ gitlabRules "gitlab-com"
       ++ gitlabRules "gitlab-ocd";

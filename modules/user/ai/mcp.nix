@@ -70,8 +70,11 @@ in
             "actions_get"
             "get_job_logs"
             "actions_run_trigger"
-            # Issues (read-only: tasks given as an issue URL)
+            # Issues (no delete tool exists upstream; closing is the closest)
             "issue_read"
+            "issue_write"
+            "list_issues"
+            "search_issues"
             # Pull requests
             "list_pull_requests"
             "search_pull_requests"
