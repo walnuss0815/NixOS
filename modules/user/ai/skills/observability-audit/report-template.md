@@ -15,14 +15,18 @@ Each check writes findings to its results file in exactly this shape:
   alert name, Loki label practice, OWASP K10, ...)
 - **Owner:** this repo | upstream <owner/repo> (vendored) | app repo
   <path or URL> | cluster owner
-- **Evidence:** `path:line` or the request and its redacted response
+- **Evidence:** repo: the source `path:line` in the audited repo (a
+  file under `<work>`, e.g. `rendered/...`, only as a secondary
+  reference); live: the request line and a short redacted excerpt of
+  the response, quoted inline, never only a `<work>` path (`<work>` is
+  deleted after the run)
 - **Impact:** what goes unnoticed or breaks, and for whom (customers,
   all tenants, operators)
 - **Fix:** the concrete change and the file; for missing alerts the
   PromQL; for SLOs a sketch with the target marked "proposal"
 ```
 
-IDs: `C1`, `H1`, `M1`, `L1`, `I1`, ... per severity, assigned at merge.
+IDs: `C1`, `H1`, `M1`, `L1`, `I1`, ... per severity, assigned at merge. In the report, findings are demoted to `#### <ID>. <Title>` under the `### <severity>` headings.
 
 ## Table ownership
 
@@ -37,7 +41,7 @@ Each check writes the rows of the tables it owns into its results file, with the
 
 ## Cell vocabulary
 
-Table cells that state a result are one of: `yes`, `no`, `partial (<why>)`, `not checked (<why>)`, `n/a (<why>)`. `n/a` means the component or failure mode does not exist in the audited stack, or the column does not apply to this component kind, so it is neither a gap nor missing evidence. Never "covered" or an empty cell for something that was not checked. "Can fire" is checked at metric-name level only (rule loaded and healthy, every metric name it uses exists); say so in the report. Repo-only runs: `not checked (live phase off)`.
+Table cells that state a result are one of: `yes`, `no`, `no (<why>)` (e.g. `no (no alert)`), `partial (<why>)`, `not checked (<why>)`, `n/a (<why>)`. `n/a` means the component or failure mode does not exist in the audited stack, or the column does not apply to this component kind, so it is neither a gap nor missing evidence. Never "covered" or an empty cell for something that was not checked. "Can fire" is checked at metric-name level only (rule loaded and healthy, every metric name it uses exists); say so in the report. Repo-only runs: `not checked (live phase off)`.
 
 ## Report
 
@@ -47,6 +51,8 @@ Table cells that state a result are one of: `yes`, `no`, `partial (<why>)`, `not
 - **Repository:** <path or URL>, commit <sha>
 - **Date:** YYYY-MM-DD
 - **Stack:** <stack summary, one line per layer>
+- **Method:** how each render was produced (tool and command, Jsonnet
+  TLAs, chart dependencies), one line per render
 - **Live phase:** ran | not run
 - **Test alert:** not sent | sent, arrived | sent, not confirmed
 
