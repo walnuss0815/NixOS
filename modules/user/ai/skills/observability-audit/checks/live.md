@@ -2,9 +2,9 @@
 
 Run only if the owner enabled the live phase in `SKILL.md` step 1 and named the kubeconfig (and context). You, the main agent, follow this file in `SKILL.md` step 4 and, if the owner said yes, step 6. It is not dispatched to a subagent. Pass the kubeconfig only by flag; never open or print it.
 
-**Allowed:** `query.sh probe` and `query.sh collect` with the request lines below, `query.sh test-alert` (step 6 only), `tool.sh jq|amtool`, and these Kubernetes MCP tools: `resources_list`, `resources_get`, `pods_list`, `pods_list_in_namespace`, `pods_get`, `pods_top`, `nodes_top`, `nodes_stats_summary`, `events_list`, `namespaces_list`. **Everything else is forbidden**: Loki `query`/`query_range`/`tail`, `pods_log`/`nodes_log`, kubectl outside `query.sh`, any Secret or ConfigMap read, any other request, and any retry of a request that timed out or failed (it was heavy: put the item under "Not checked").
+**Allowed:** `query.sh probe` and `query.sh collect` with the request lines below, `query.sh test-alert` (step 6 only), `tool.sh jq|amtool|yq`, and these Kubernetes MCP tools: `resources_list`, `resources_get`, `pods_list`, `pods_list_in_namespace`, `pods_get`, `pods_top`, `nodes_top`, `nodes_stats_summary`, `events_list`, `namespaces_list`. **Everything else is forbidden**: Loki `query`/`query_range`/`tail`, `pods_log`/`nodes_log`, kubectl outside `query.sh`, any Secret or ConfigMap read, any other request, and any retry of a request that timed out or failed (it was heavy: put the item under "Not checked").
 
-A denied path (EACCES/EPERM, 401/403, a permission denial) puts the item under **Not checked** with the reason; no retry with other credentials, no workaround. Every live finding cites the request line and its redacted response row from `index.tsv`.
+A denied path (EACCES/EPERM, 401/403, a permission denial) puts the item under **Not checked** with the reason; no retry with other credentials, no workaround. Every live finding quotes the request line and a short redacted excerpt of the response inline, never only a `<work>` path or an `index.tsv` row (`<work>` is deleted after the run).
 
 ## Placeholders
 
@@ -33,7 +33,7 @@ For every endpoint of Prometheus, Alertmanager, Pushgateway, VictoriaMetrics, Mi
 
 `meaning`: `open` (2xx with data), `login` (3xx, 401, 403: a login or tenant header is required), `unreachable` (`000`), `inconclusive` (404, 5xx: wrong path or prefix). `open`: use that URL as a direct target and record a finding (owner: this repo or upstream; for `auth.md`). Everything else: use a port-forward target.
 
-After the guard in step 3 passes, add the Ingresses, HTTPRoutes and `LoadBalancer` Services the MCP lists show (hostnames and IPs only) and probe those the same way.
+After the guard in section 4 passes, add the Ingresses, HTTPRoutes and `LoadBalancer` Services the MCP lists show (hostnames and IPs only) and probe those the same way.
 
 ## 2. Targets
 
@@ -174,7 +174,7 @@ On `pass`, write the results below to `<work>/live/mcp/<tool>-<kind>.txt`. Keep 
 | `pods_list_in_namespace-pods.txt` | `pods_list_in_namespace` per observability namespace; `pods_get` only for pods with restarts, for `restartCount` and `lastState.terminated` |
 | `events_list-warnings.txt` | `events_list`, Warning events of the observability namespaces (optional) |
 
-Live monitors, rules and routes against the repo give drift; against kube-state-metrics they give "selects nothing".
+Live monitors and rules against the repo show which are present or missing (expressions and route matchers are not kept); against kube-state-metrics they give "selects nothing".
 
 ## 5. Alertmanager batch: `<work>/live/alertmanager/`
 

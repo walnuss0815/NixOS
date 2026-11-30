@@ -12,7 +12,7 @@ Question: what could fail and no one would see it? You read `<work>` only: never
 
 ## Failure-mode table
 
-Header: `Failure | Collected | Alert | Can fire | Reaches a person | Owner`. First column verbatim (the minimum rows), plus the rows marked `+`. Cells use the vocabulary of `report-template.md`: `yes`, `no`, `partial (<why>)`, `not checked (<why>)`.
+Header: `Failure | Collected | Alert | Can fire | Reaches a person | Owner`. First column verbatim (the minimum rows), plus the rows marked `+`. Cells use the full vocabulary of `report-template.md` ("Cell vocabulary"), including `no (no alert)` and `n/a (<why>)`.
 
 | Failure | Key signal to look for |
 |---|---|
