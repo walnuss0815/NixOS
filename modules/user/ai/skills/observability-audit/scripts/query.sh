@@ -13,7 +13,11 @@ Usage: bash query.sh probe <url>
        bash query.sh --self-test | --help
 
 probe       One GET without credentials, no redirects, 10 s; prints
-            "<http_code>\t<url>" (000 = unreachable).
+            "<http_code>\t<url>" (000 = unreachable). Only URLs without
+            query, fragment or userinfo whose path ends in /, /-/healthy,
+            /-/ready, /ready, /api/health, /api/search, /metrics,
+            /api/v1/status/buildinfo, /api/v2/status or
+            /loki/api/v1/status/buildinfo.
 collect     Sends every request of <requests.tsv> (GET only) and writes to
             <dir>: index.tsv (n, target, path, params, http_status, bytes,
             seconds) and the bodies as <n>.json. http_status is the HTTP
@@ -56,6 +60,8 @@ label_re='[a-zA-Z_][a-zA-Z0-9_]*'
 # allowed <kind> <method> <path>: path without the target's prefix.
 allowed() {
   local kind=$1 method=$2 path=$3
+  # The path is pasted into the URL: no query, fragment, userinfo or port.
+  [[ $path =~ ^/[A-Za-z0-9_/]+$ ]] || return 1
   # The only write: test-alert's POST.
   if [ "$method" = POST ]; then
     [ "$kind" = am ] && [ "$path" = /api/v2/alerts ]
@@ -65,11 +71,13 @@ allowed() {
   case $kind in
     prom | mimir | vm)
       [[ $path =~ ^/api/v1/label/$label_re/values$ ]] && return 0
+      case $path in
+        /api/v1/query | /api/v1/query_range | /api/v1/series | /api/v1/labels | \
+          /api/v1/rules | /api/v1/alerts | /api/v1/targets | /api/v1/status/tsdb | \
+          /api/v1/status/flags | /api/v1/status/runtimeinfo | /api/v1/status/buildinfo) return 0 ;;
+      esac
       case $kind:$path in
-        *:/api/v1/query | *:/api/v1/query_range | *:/api/v1/series | *:/api/v1/labels | \
-          *:/api/v1/rules | *:/api/v1/alerts | *:/api/v1/targets | *:/api/v1/status/tsdb | \
-          *:/api/v1/status/flags | *:/api/v1/status/runtimeinfo | *:/api/v1/status/buildinfo | \
-          mimir:/api/v1/cardinality/label_names | mimir:/api/v1/cardinality/label_values | \
+        mimir:/api/v1/cardinality/label_names | mimir:/api/v1/cardinality/label_values | \
           mimir:/api/v1/cardinality/active_series | \
           vm:/api/v1/status/metric_names_stats | vm:/api/v1/status/top_queries) return 0 ;;
       esac
@@ -91,13 +99,20 @@ allowed() {
   return 1
 }
 
-# Unix seconds (Loki also takes nanoseconds) or anything GNU date parses.
+# epoch <value> <kind>: Unix seconds as the backend reads them, or anything
+# GNU date parses. Loki, like its parseTimestamp, reads integers of more
+# than 10 digits as nanoseconds and values with "." as float seconds.
 epoch() {
   local v=$1
-  if [[ $v =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
-    v=${v%%.*}
-    [ ${#v} -gt 13 ] && v=${v:0:${#v}-9}
-    echo $((10#$v))
+  # At most 8999999999999999999: above int64 the shell's arithmetic wraps.
+  if [[ $v =~ ^([0-9]{1,18}|[0-8][0-9]{18})(\.[0-9]+)?$ ]]; then
+    if [ "$2" = loki ] && [[ $v != *.* ]] && [ ${#v} -gt 10 ]; then
+      echo $((10#$v / 1000000000))
+    else
+      echo $((10#${v%%.*}))
+    fi
+  elif [[ $v =~ ^[0-9.]+$ ]]; then
+    return 1
   else
     date -u -d "$v" +%s 2>/dev/null
   fi
@@ -155,13 +170,25 @@ check_request() {
     /api/v1/query_range | /loki/api/v1/series | /loki/api/v1/index/volume_range)
       # Loki defaults to a short window when start is absent.
       [ -n "$start" ] || return 0
-      if ! s=$(epoch "$start") || ! e=$(epoch "${end:-now}"); then
+      if ! s=$(epoch "$start" "$kind") || ! e=$(epoch "${end:-now}" "$kind"); then
         echo "bad start or end"
         return 1
       fi
-      [ $((e - s)) -le 604800 ] || { echo "window above 7 days"; return 1; }
+      [ $((e - s)) -ge 0 ] && [ $((e - s)) -le 604800 ] || { echo "window not within 0 to 7 days"; return 1; }
       ;;
   esac
+}
+
+# probe_ok <url>: only status/health paths, no query, fragment or userinfo.
+probe_ok() {
+  [[ $1 =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?$ ]] || return 1
+  local path=${BASH_REMATCH[2]:-/}
+  case $path/ in */./* | */../*) return 1 ;; esac
+  case $path in
+    */ | */-/healthy | */-/ready | */ready | */api/health | */api/search | */metrics | \
+      */api/v1/status/buildinfo | */api/v2/status) return 0 ;;
+  esac
+  return 1
 }
 
 tests=0
@@ -178,7 +205,7 @@ expect() {
 }
 
 self_test() {
-  local kind path
+  local kind path url
   local w0=start=2026-11-01T00:00:00Z w7=end=2026-11-08T00:00:00Z w8=end=2026-11-08T00:00:01Z
   for kind in prom mimir vm; do
     for path in /api/v1/query /api/v1/query_range /api/v1/series /api/v1/labels \
@@ -216,6 +243,18 @@ self_test() {
   expect refused allowed foo GET /api/v1/query
   expect refused allowed prom GET /api/v1/cardinality/label_names
   expect refused allowed am PUT /api/v2/alerts
+  for kind in prom mimir vm; do
+    expect refused allowed "$kind" GET '/api/v1/status/config?:/api/v1/query'
+    expect refused allowed "$kind" GET '/api/v1/admin/tsdb/delete_series?x=:/api/v1/labels'
+    expect refused allowed "$kind" GET '@evil.example:/api/v1/query'
+    expect refused allowed "$kind" GET 'x:/api/v1/query'
+    expect refused allowed "$kind" GET '/api/v1/query#x'
+    expect refused allowed "$kind" GET 'api/v1/query'
+  done
+  expect refused allowed loki GET '/loki/api/v1/labels?x=1'
+  expect refused allowed am POST '/api/v2/alerts#x'
+  expect refused check_request vm '/api/v1/admin/tsdb/delete_series?x=:/api/v1/labels' 'match[]=up'
+  expect refused check_request prom '/x?:/api/v1/query_range' 'query=up' "$w0" "$w8" step=1
 
   expect allowed check_request prom /api/v1/query 'query=up'
   expect allowed check_request prom /api/v1/query_range 'query=up' "$w0" "$w7" step=1h
@@ -236,6 +275,27 @@ self_test() {
     start=1764547200000000000 end=1765152000000000000
   expect refused check_request loki /loki/api/v1/index/volume_range 'query={job="a"}' "$w0" "$w8"
   expect refused check_request prom /api/v1/query 'bad name=x'
+  # Loki reads >10 digits as nanoseconds: 10000000000 is 1970 + 10 s.
+  expect refused check_request loki /loki/api/v1/series 'match[]={job="a"}' start=10000000000 "$w7"
+  expect refused check_request loki /loki/api/v1/series 'match[]={job="a"}' start=10000000000
+  expect allowed check_request loki /loki/api/v1/series 'match[]={job="a"}' start=1764547200.5 end=1765152000
+  expect refused check_request loki /loki/api/v1/series 'match[]={job="a"}' start=1764547200.5 end=1765152001
+  expect refused check_request prom /api/v1/query_range 'query=up' start=10000000000 "$w7" step=1h
+  expect refused check_request prom /api/v1/query_range 'query=up' start=2026-11-08T00:00:00Z \
+    end=2026-11-01T00:00:00Z step=1h
+  expect refused check_request prom /api/v1/query_range 'query=up' start=1.2.3 "$w7" step=1h
+
+  for url in http://h/ http://h http://h:9090/-/healthy http://h/-/ready http://h:3100/ready \
+    http://h/api/health http://h/api/search http://h/metrics http://h/api/v1/status/buildinfo \
+    https://h.example/prometheus/api/v1/status/buildinfo http://h/api/v2/status \
+    http://h/loki/api/v1/status/buildinfo; do
+    expect allowed probe_ok "$url"
+  done
+  for url in 'http://h/api/v1/status/buildinfo?x=1' 'http://h/metrics#x' 'http://u:p@h/metrics' \
+    'http://h/api/v1/admin/tsdb/delete_series?match[]=up' http://h/api/v1/admin/tsdb/delete_series \
+    http://h/api/v1/status/config ftp://h/ http://h/x/../ 'http://h/metrics;x' h/metrics; do
+    expect refused probe_ok "$url"
+  done
 
   if [ "$failed" -gt 0 ]; then
     echo "failed $failed of $tests"
@@ -248,8 +308,8 @@ case ${1:-} in
   -h | --help) usage; exit 0 ;;
   --self-test) self_test; exit ;;
   probe)
-    # No userinfo in the URL: probes never carry credentials.
-    [ $# -eq 2 ] && [[ $2 =~ ^https?://[^/@]+(/|$) ]] || { usage >&2; exit 2; }
+    [ $# -eq 2 ] || { usage >&2; exit 2; }
+    probe_ok "$2" || refuse "probe of '$2': only status and health paths, no query, fragment or userinfo"
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$2" || true)
     printf '%s\t%s\n' "${code:-000}" "$2"
     exit 0
@@ -401,7 +461,7 @@ hdr=()
 fetch() {
   local body=$1 url=$2 rc=0 code
   shift 2
-  curl -sS --noproxy 127.0.0.1,localhost --max-time 30 --max-filesize 20971520 \
+  curl -sSg --noproxy 127.0.0.1,localhost --max-time 30 --max-filesize 20971520 \
     -o "$body" -w '%{http_code} %{time_total}' "${hdr[@]}" "$@" "$url" >"$out/.w" 2>>"$out/curl.err" &
   cpid=$!
   wait "$cpid" || rc=$?
