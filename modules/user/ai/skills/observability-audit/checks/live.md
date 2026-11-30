@@ -43,7 +43,7 @@ Build `--target` specs from the stack summary (`query.sh --help` has the grammar
 |---|---|
 | Prometheus | `m=prom,<ns>/<svc>:9090` |
 | VictoriaMetrics | `m=vm,<ns>/<svc>:<port>` (cluster: add `/select/0/prometheus`) |
-| Mimir behind a gateway | `m=mimir,<ns>/<svc>:<port>/prometheus` and `a=am,<ns>/<svc>:<port>/alertmanager` |
+| Mimir behind a gateway | `m=mimir,<ns>/<svc>:<port>/prometheus` and `a=am,<ns>/<svc>:<port>/alertmanager` (`query.sh` refuses `mimir` without a prefix: at the root, `/api/v1/alerts` is Mimir's Alertmanager config API) |
 | Standalone Alertmanager | `a=am,<ns>/<svc>:9093` |
 | Loki | `l=loki,<ns>/<svc>:<port>` |
 | Tempo | `t=tempo,<ns>/<svc>:<port>` |
