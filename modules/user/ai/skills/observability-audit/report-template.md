@@ -37,7 +37,7 @@ Each check writes the rows of the tables it owns into its results file, with the
 
 ## Cell vocabulary
 
-Table cells that state a result are one of: `yes`, `no`, `partial (<why>)`, `not checked (<why>)`. Never "covered" or an empty cell for something that was not checked. "Can fire" is checked at metric-name level only (rule loaded and healthy, every metric name it uses exists); say so in the report. Repo-only runs: `not checked (live phase off)`.
+Table cells that state a result are one of: `yes`, `no`, `partial (<why>)`, `not checked (<why>)`, `n/a (<why>)`. `n/a` means the component or failure mode does not exist in the audited stack, so it is neither a gap nor missing evidence. Never "covered" or an empty cell for something that was not checked. "Can fire" is checked at metric-name level only (rule loaded and healthy, every metric name it uses exists); say so in the report. Repo-only runs: `not checked (live phase off)`.
 
 ## Report
 

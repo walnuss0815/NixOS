@@ -46,7 +46,7 @@ Header: `Failure | Collected | Alert | Can fire | Reaches a person | Owner`. Fir
 | + metrics/log backend down or unhealthy | `up` of the backend components, its ready/ring metrics |
 | + dead man's switch | an always-firing alert routed to an external heartbeat |
 
-Rows for a component the cluster does not have (no Longhorn, no Argo CD, a managed control plane without etcd) say `n/a (<why>)` in every column except Owner; do not delete them. `n/a` is only for a component that is absent, not for one you could not check.
+Rows for a component the cluster does not have (no Longhorn, no Argo CD, a managed control plane without etcd) say `n/a (<why>)` in every column except Owner; do not delete them. `n/a (<why>)` is only for a component that is absent, not for one you could not check.
 
 ### How each column is decided
 
@@ -100,7 +100,7 @@ Look at what the log pipeline ships, in the collector config in `rendered/` and 
 - **Node and system logs:** journal/syslog of kubelet, containerd and the kernel (`loki.source.journal`, `filelog` on `/var/log`, Talos `machine.logging.destinations`).
 - **Detection on those logs:** a rule or alert that uses them (e.g. a LogQL ruler rule on audit events); shipping without any consumer is `partial`.
 
-Fill the `OWASP K10` row of the Coverage table: `Golden signals / RED` = `n/a`, `USE` = `n/a`, `Reference alerts` = the overall result (`yes` only if pod, audit and node logs are shipped and audit logs are consumed; else `partial (<missing>)` or `no`; `not checked (<why>)` for what the repo does not show), `Notes` = `Inadequate Logging And Monitoring: audit logs <state>, node logs <state>, pod logs <state>` plus the finding IDs. Findings: no audit log shipping or no node logs on a multi-user or multi-tenant cluster is High (the evidence for who did what is lost; K10); only pod logs missing is Medium. Policy and shipping are repo facts; whether the policy is applied on the live API server is `not checked` unless `live/` data shows it.
+Fill the `OWASP K10` row of the Coverage table: `Golden signals / RED` = `n/a (framework row)`, `USE` = `n/a (framework row)`, `Reference alerts` = the overall result (`yes` only if pod, audit and node logs are shipped and audit logs are consumed; else `partial (<missing>)` or `no`; `not checked (<why>)` for what the repo does not show), `Notes` = `Inadequate Logging And Monitoring: audit logs <state>, node logs <state>, pod logs <state>` plus the finding IDs. Findings: no audit log shipping or no node logs on a multi-user or multi-tenant cluster is High (the evidence for who did what is lost; K10); only pod logs missing is Medium. Policy and shipping are repo facts; whether the policy is applied on the live API server is `not checked` unless `live/` data shows it.
 
 ## Not checked
 
