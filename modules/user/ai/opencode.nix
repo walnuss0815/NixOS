@@ -332,6 +332,10 @@ in
         # `/bin/rm ...`), so they are not a security control. Explicit
         # "deny" rules stay enforced even under `opencode --auto`.
         (rule "allow" "shell" "*")
+        # The observability-audit skill's scripts/query.sh runs
+        # `kubectl port-forward` internally by design (read-only request
+        # allowlist, opt-in test alert); this rule still blocks kubectl
+        # typed in the shell.
         (rule "deny" "shell" "kubectl*")
         (rule "deny" "shell" "rm -rf *")
         (rule "deny" "shell" "dd *")
@@ -630,6 +634,7 @@ in
       git-commit = ./skills/git-commit.md;
       create-agents-file = ./skills/create-agents-file.md;
       security-audit = ./skills/security-audit;
+      observability-audit = ./skills/observability-audit;
     };
     context = ./context.md;
   };
