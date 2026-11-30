@@ -635,6 +635,7 @@ in
       create-agents-file = ./skills/create-agents-file.md;
       security-audit = ./skills/security-audit;
       observability-audit = ./skills/observability-audit;
+      grill-me = ./skills/grill-me;
     };
     context = ./context.md;
   };
