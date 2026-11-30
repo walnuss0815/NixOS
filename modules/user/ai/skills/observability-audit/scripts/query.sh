@@ -14,9 +14,9 @@ Usage: bash query.sh probe <url>
 
 probe       One GET without credentials, no redirects, 10 s; prints
             "<http_code>\t<url>" (000 = unreachable). Only URLs without
-            query, fragment or userinfo whose path ends in /, /-/healthy,
-            /-/ready, /ready, /api/health, /api/search, /metrics,
-            /api/v1/status/buildinfo, /api/v2/status or
+            query, fragment or userinfo whose path is / or ends in
+            /-/healthy, /-/ready, /ready, /api/health, /api/search,
+            /metrics, /api/v1/status/buildinfo, /api/v2/status or
             /loki/api/v1/status/buildinfo.
 collect     Sends every request of <requests.tsv> (GET only) and writes to
             <dir>: index.tsv (n, target, path, params, http_status, bytes,
@@ -30,14 +30,19 @@ Target spec: <name>=<kind>,<namespace>/<service>:<port>[/<prefix>]
                kubectl port-forward on 127.0.0.1, needs --kubeconfig
              <name>=<kind>,<http(s)://host[:port][/prefix]>
                direct
-Kinds:       prom mimir vm am loki tempo
+Kinds:       prom mimir vm am loki tempo (mimir needs its prefix,
+             e.g. /prometheus)
 Requests:    one per line, tab-separated:
                <target-name> <path> [<param>=<value> ...]
              "#" lines and empty lines are skipped; at most 300 requests.
-             Paths are relative to the target's prefix.
+             Paths are relative to the target's prefix. Parameters other
+             than match[] and label_names[] at most once.
 Bounds:      query_range: start, end, step required, end-start <= 7 d,
              step >= 1h. series: match[] required (and limit for prom,
              mimir, vm). Loki series and index/volume_range: <= 7 d.
+             start/end: Unix time or RFC 3339. limit: 1 to 10000.
+             /api/v1/alerts bodies without .data.alerts are dropped
+             (status error).
 --tenant     sent as X-Scope-OrgID.
 
 Exit codes: 0 done (HTTP errors are rows, not failures), 1 tool missing or
@@ -73,7 +78,7 @@ allowed() {
       [[ $path =~ ^/api/v1/label/$label_re/values$ ]] && return 0
       case $path in
         /api/v1/query | /api/v1/query_range | /api/v1/series | /api/v1/labels | \
-          /api/v1/rules | /api/v1/alerts | /api/v1/targets | /api/v1/status/tsdb | \
+          /api/v1/rules | /api/v1/alerts | /api/v1/status/tsdb | \
           /api/v1/status/flags | /api/v1/status/runtimeinfo | /api/v1/status/buildinfo) return 0 ;;
       esac
       case $kind:$path in
@@ -99,8 +104,14 @@ allowed() {
   return 1
 }
 
-# epoch <value> <kind>: Unix seconds as the backend reads them, or anything
-# GNU date parses. Loki, like its parseTimestamp, reads integers of more
+# At the root, Mimir's /api/v1/alerts is its Alertmanager config API
+# (receiver secrets).
+prefix_ok() {
+  [ "$1" != mimir ] || [ -n "$2" ]
+}
+
+# epoch <value> <kind>: Unix seconds as the backend reads them, from Unix
+# time or RFC 3339. Loki, like its parseTimestamp, reads integers of more
 # than 10 digits as nanoseconds and values with "." as float seconds.
 epoch() {
   local v=$1
@@ -111,10 +122,10 @@ epoch() {
     else
       echo $((10#${v%%.*}))
     fi
-  elif [[ $v =~ ^[0-9.]+$ ]]; then
-    return 1
-  else
+  elif [[ $v =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$ ]]; then
     date -u -d "$v" +%s 2>/dev/null
+  else
+    return 1
   fi
 }
 
@@ -142,18 +153,32 @@ seconds() {
 # refused and returns 1.
 check_request() {
   local kind=$1 path=$2 p start='' end='' step='' match='' limit='' s e
+  local -A seen=()
   shift 2
   allowed "$kind" GET "$path" || { echo "path not allowed for kind '$kind'"; return 1; }
   for p in "$@"; do
     [[ $p =~ ^[a-zA-Z_][a-zA-Z0-9_]*(\[\])?= ]] || { echo "bad parameter '$p'"; return 1; }
+    # Backends read the first of duplicate parameters, the checks below the last.
+    case ${p%%=*} in
+      'match[]' | 'label_names[]') ;;
+      *)
+        [ -z "${seen[${p%%=*}]:-}" ] || { echo "duplicate parameter '${p%%=*}'"; return 1; }
+        seen[${p%%=*}]=1
+        ;;
+    esac
     case ${p%%=*} in
       start) start=${p#*=} ;;
       end) end=${p#*=} ;;
       step) step=${p#*=} ;;
       'match[]') match=1 ;;
-      limit) limit=1 ;;
+      limit) limit=${p#*=} ;;
     esac
   done
+  # limit=0 means no limit; the server builds the whole result before sending.
+  if [ -n "$limit" ] && ! [[ $limit =~ ^([1-9][0-9]{0,3}|10000)$ ]]; then
+    echo "limit not within 1 to 10000"
+    return 1
+  fi
   # A week at 1h steps keeps range queries cheap for the querier.
   case $path in
     /api/v1/query_range)
@@ -185,7 +210,7 @@ probe_ok() {
   local path=${BASH_REMATCH[2]:-/}
   case $path/ in */./* | */../*) return 1 ;; esac
   case $path in
-    */ | */-/healthy | */-/ready | */ready | */api/health | */api/search | */metrics | \
+    / | */-/healthy | */-/ready | */ready | */api/health | */api/search | */metrics | \
       */api/v1/status/buildinfo | */api/v2/status) return 0 ;;
   esac
   return 1
@@ -209,7 +234,7 @@ self_test() {
   local w0=start=2026-11-01T00:00:00Z w7=end=2026-11-08T00:00:00Z w8=end=2026-11-08T00:00:01Z
   for kind in prom mimir vm; do
     for path in /api/v1/query /api/v1/query_range /api/v1/series /api/v1/labels \
-      /api/v1/label/__name__/values /api/v1/rules /api/v1/alerts /api/v1/targets \
+      /api/v1/label/__name__/values /api/v1/rules /api/v1/alerts \
       /api/v1/status/tsdb /api/v1/status/flags /api/v1/status/runtimeinfo /api/v1/status/buildinfo; do
       expect allowed allowed "$kind" GET "$path"
     done
@@ -284,6 +309,23 @@ self_test() {
   expect refused check_request prom /api/v1/query_range 'query=up' start=2026-11-08T00:00:00Z \
     end=2026-11-01T00:00:00Z step=1h
   expect refused check_request prom /api/v1/query_range 'query=up' start=1.2.3 "$w7" step=1h
+  # Backends read the first of duplicate parameters.
+  expect refused check_request prom /api/v1/query_range 'query=up' start=2020-01-01T00:00:00Z "$w0" "$w7" step=1h
+  expect refused check_request prom /api/v1/query_range 'query=up' "$w0" "$w7" step=1s step=1h
+  expect allowed check_request prom /api/v1/series 'match[]=up' 'match[]=down' limit=100
+  expect allowed check_request mimir /api/v1/cardinality/label_values 'label_names[]=a' 'label_names[]=b'
+  # VM reads 1y as now minus a year; GNU date as a clock time.
+  local soon=end=$(($(date -u +%s) + 86400))
+  expect refused check_request vm /api/v1/query_range 'query=up' start=1y "$soon" step=1h
+  expect refused check_request vm /api/v1/query_range 'query=up' start=14d "$soon" step=1h
+  expect allowed check_request prom /api/v1/query_range 'query=up' start=2026-11-01T01:00:00.5+01:00 "$w7" step=1h
+  expect refused check_request prom /api/v1/series 'match[]=up' limit=999999999
+  expect refused check_request prom /api/v1/series 'match[]=up' limit=0
+  expect allowed check_request prom /api/v1/series 'match[]=up' limit=10000
+  expect refused prefix_ok mimir ''
+  expect allowed prefix_ok mimir /prometheus
+  expect allowed prefix_ok prom ''
+  expect refused allowed prom GET /api/v1/targets
 
   for url in http://h/ http://h http://h:9090/-/healthy http://h/-/ready http://h:3100/ready \
     http://h/api/health http://h/api/search http://h/metrics http://h/api/v1/status/buildinfo \
@@ -293,7 +335,8 @@ self_test() {
   done
   for url in 'http://h/api/v1/status/buildinfo?x=1' 'http://h/metrics#x' 'http://u:p@h/metrics' \
     'http://h/api/v1/admin/tsdb/delete_series?match[]=up' http://h/api/v1/admin/tsdb/delete_series \
-    http://h/api/v1/status/config ftp://h/ http://h/x/../ 'http://h/metrics;x' h/metrics; do
+    http://h/api/v1/status/config ftp://h/ http://h/x/../ 'http://h/metrics;x' h/metrics \
+    http://h/ingester/shutdown/ http://h/flush/ http://h/loki/api/v1/delete/; do
     expect refused probe_ok "$url"
   done
 
@@ -310,7 +353,8 @@ case ${1:-} in
   probe)
     [ $# -eq 2 ] || { usage >&2; exit 2; }
     probe_ok "$2" || refuse "probe of '$2': only status and health paths, no query, fragment or userinfo"
-    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$2" || true)
+    # -q: no ~/.curlrc, which could add redirects, credentials or a method.
+    code=$(curl -q -s --proto =http,https -o /dev/null -w '%{http_code}' --max-time 10 "$2" || true)
     printf '%s\t%s\n' "${code:-000}" "$2"
     exit 0
     ;;
@@ -362,6 +406,7 @@ for spec in "${specs[@]}"; do
     bad "bad target '$spec'"
   fi
   case $prefix/ in */./* | */../*) bad "bad prefix in '$spec'" ;; esac
+  prefix_ok "$kind" "$prefix" || bad "target '$name': kind mimir needs its prefix (/prometheus)"
   kinds[$name]=$kind
   prefixes[$name]=$prefix
 done
@@ -461,7 +506,7 @@ hdr=()
 fetch() {
   local body=$1 url=$2 rc=0 code
   shift 2
-  curl -sSg --noproxy 127.0.0.1,localhost --max-time 30 --max-filesize 20971520 \
+  curl -q -sSg --proto =http,https --noproxy 127.0.0.1,localhost --max-time 30 --max-filesize 20971520 \
     -o "$body" -w '%{http_code} %{time_total}' "${hdr[@]}" "$@" "$url" >"$out/.w" 2>>"$out/curl.err" &
   cpid=$!
   wait "$cpid" || rc=$?
@@ -506,10 +551,16 @@ for n in "${!req_target[@]}"; do
   args=(-G)
   for p in "${params[@]}"; do args+=(--data-urlencode "$p"); done
   body=$out/$((n + 1)).json
-  # Alertmanager's status embeds its config: only non-config fields are kept.
-  if [ "$kind" = am ] && [ "$path" = /api/v2/status ]; then
+  filter=
+  case $kind:$path in
+    # Alertmanager's status embeds its config: only non-config fields are kept.
+    am:/api/v2/status) filter='{cluster, versionInfo, uptime}' ;;
+    # Anything else (Mimir's Alertmanager config API) is not kept.
+    *:/api/v1/alerts) filter='select(.data.alerts | type == "array")' ;;
+  esac
+  if [ -n "$filter" ]; then
     fetch "$out/.raw" "$(base_url "$name")$path" "${args[@]}"
-    if [[ $status == 2?? ]] && ! "$jq" '{cluster, versionInfo, uptime}' "$out/.raw" >"$body" 2>/dev/null; then
+    if [[ $status == 2?? ]] && ! "$jq" -e "$filter" "$out/.raw" >"$body" 2>/dev/null; then
       status=error
     fi
     [[ $status == 2?? ]] || rm -f "$body"
