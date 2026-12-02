@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  pkgsStable,
   ...
 }:
 
@@ -149,11 +148,11 @@
     vesktop
     thunderbird
 
-    # Pinned to stable nixpkgs (pkgsStable, see flake.nix) rather than the
-    # unstable channel used everywhere else in this list, since unstable's
-    # bambu-studio has been less reliable. The stable input's release
-    # branch is bumped automatically by Renovate.
-    pkgsStable.bambu-studio
+    # Must come from the same nixpkgs as the hosts' graphics driver, not
+    # pkgsStable: a stable build loads an older libgbm than the unstable
+    # Mesa in /run/opengl-driver, so WebKit fails to create an EGL display
+    # and the Home page stays blank.
+    bambu-studio
 
     # LibreOffice
     libreoffice-qt-stable

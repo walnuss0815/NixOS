@@ -4,8 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     # Pinned separately (not `follows`-ed to the unstable `nixpkgs` above)
-    # so specific packages (e.g. bambu-studio, see users/alexander) can be
-    # pulled from the stable release instead. The branch suffix here is
+    # so specific packages can be pulled from the stable release instead.
+    # Not for anything that renders with the GPU: those must match the
+    # unstable Mesa driver the hosts run (see bambu-studio in
+    # users/alexander). The branch suffix here is
     # bumped automatically by Renovate (.github/renovate.json5) whenever a
     # new NixOS stable release ships; .github/workflows/renovate-update-lock.yml
     # then refreshes flake.lock on that PR.
