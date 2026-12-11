@@ -50,6 +50,11 @@ model is loaded.
 - 2 slots x 262,144: a 254,389-token prompt returned HTTP 200, prefill
   1989 tok/s. VRAM ~29.7 of 32.6 GiB on GPU0 (desktop uses ~0.7 GiB of
   that), ~28.9 GiB on GPU1.
+- With the default 8 GiB `--cache-ram` and more than 2 concurrent
+  opencode sessions (subagents), slots thrashed: only the 11,381-token
+  system prompt was reused, 60-110k tokens were re-prefilled per turn,
+  and the other slot's decode fell to ~5.5 tok/s during that prefill
+  (~90 tok/s otherwise). `cache-ram` is now 48 GiB.
 
 ## Known risks
 

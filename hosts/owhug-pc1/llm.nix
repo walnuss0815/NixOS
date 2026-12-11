@@ -36,6 +36,11 @@ let
     # Halves the draft model's per-session KV cache (~0.5 GiB saved).
     spec-draft-type-k = "q8_0";
     spec-draft-type-v = "q8_0";
+    # Host-RAM prompt cache (default 8 GiB). qwen35 is hybrid, so a
+    # conversation evicted from its slot can only resume from here; at
+    # 8 GiB opencode subagents (>2 sessions) re-prefilled 60-110k tokens
+    # per turn. 48 of 93 GiB RAM.
+    cache-ram = 49152;
     jinja = true;
     # Qwen3.8 thinking-mode sampling preset
     temp = 1.0;
