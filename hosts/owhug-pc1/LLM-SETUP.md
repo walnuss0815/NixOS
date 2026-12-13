@@ -29,6 +29,13 @@ model is loaded.
    sudo install -Dm644 Huihui-Qwen3.8-27B-abliterated-Q8_0.gguf \
      /var/lib/llm/models/Huihui-Qwen3.8-27B-abliterated-Q8_0.gguf
    ```
+   Vision projector from the same repo: `mmproj-model-bf16.gguf`, size
+   `931145888` bytes, sha256
+   `c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5`:
+   ```bash
+   sudo install -Dm644 mmproj-model-bf16.gguf \
+     /var/lib/llm/models/mmproj-model-bf16.gguf
+   ```
 2. API key: the value lives in the Bitwarden vault as
    `owhug-pc1-ninfer-key` (the name predates llama.cpp). opencode's nono
    session hook exports it as `OWHUG_PC1_NINFER_API_KEY`

@@ -21,6 +21,10 @@ let
     port = 8080;
     model = "/var/lib/llm/models/Huihui-Qwen3.8-27B-abliterated-Q8_0.gguf";
     alias = "qwen3.8-27b";
+    # Vision encoder; on GPU1, which has more VRAM headroom than GPU0
+    # (desktop).
+    mmproj = "/var/lib/llm/models/mmproj-model-bf16.gguf";
+    mmproj-device = "CUDA1";
     api-key-file = "/var/lib/llm/api-key.txt";
     # tensor vs layer: perplexity 3.7166 vs 3.7162 at q8_0 KV
     split-mode = "tensor";
