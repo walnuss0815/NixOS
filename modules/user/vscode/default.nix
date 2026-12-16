@@ -1,4 +1,10 @@
 { pkgs, config, ... }: {
+  # Claude Code installs its VS Code extension by itself whenever it runs
+  # in VS Code's terminal; extensions.allowed below then only shows it as
+  # disabled with a warning. Stop the install instead (also set for the
+  # integrated terminal, which applies without logging in again).
+  home.sessionVariables.CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL = "1";
+
   programs.vscode = {
     enable = true;
     profiles = {
@@ -33,6 +39,9 @@
           "terminal.integrated.commandsToSkipShell" = [ "-workbench.action.quickOpen" ];
           # Show the title opencode sets via escape sequence.
           "terminal.integrated.tabs.title" = "\${sequence}";
+          "terminal.integrated.env.linux" = {
+            CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL = "1";
+          };
           "chat.disableAIFeatures" = true;
           "telemetry.telemetryLevel" = "off";
           "telemetry.feedback.enabled" = false;
