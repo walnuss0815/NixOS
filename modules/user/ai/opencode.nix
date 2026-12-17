@@ -213,6 +213,11 @@ let
       unset SSH_ASKPASS
       export GIT_TERMINAL_PROMPT=0
 
+      # The sandbox can't read the X auth cookie, so OpenTUI's X11 clipboard
+      # fallback is refused on copy-on-select and the server's "Authorization
+      # required" reply lands in the prompt. Copying goes through OSC 52.
+      unset DISPLAY XAUTHORITY
+
       # Default level for the ponytail plugin (see the plugin list below).
       # Set via env rather than ~/.config/ponytail/config.json, which would
       # need an extra sandbox grant. A pre-set value still wins.
