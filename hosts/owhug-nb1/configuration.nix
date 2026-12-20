@@ -103,6 +103,31 @@ in
     plugins = with pkgs; [
       networkmanager-openvpn
     ];
+
+    # Mobile data via the Roamless eSIM on the EM120R-GL (installed with
+    # `esim`, see above). Roamless is a Belgian (Proximus, 20601) travel
+    # SIM, so it is always roaming: home-only must stay false. Bound to
+    # the SIM's operator ID, not its ICCID, to keep the ICCID out of the
+    # repo. The WWAN route metric (700) is above Ethernet/Wi-Fi, so LTE
+    # is only used when nothing else is up.
+    ensureProfiles.profiles.roamless = {
+      connection = {
+        id = "Roamless";
+        type = "gsm";
+        autoconnect = true;
+        autoconnect-priority = -10;
+      };
+      gsm = {
+        apn = "roamless";
+        sim-operator-id = "20601";
+        home-only = false;
+      };
+      ipv4.method = "auto";
+      ipv6 = {
+        method = "auto";
+        addr-gen-mode = "default";
+      };
+    };
   };
 
   # Bluetooth
