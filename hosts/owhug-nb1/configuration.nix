@@ -128,6 +128,30 @@ in
         addr-gen-mode = "default";
       };
     };
+
+    # Mobile data via the Vodafone DE eSIM profile, same eUICC. Only one
+    # eSIM profile is enabled at a time (`sudo esim profile enable
+    # <ICCID>`, then `mmcli -m any --reset` so the modem reloads the SIM;
+    # restarting ModemManager is not enough); the operator ID picks the
+    # matching connection. Roaming is allowed (EU roaming).
+    ensureProfiles.profiles.vodafone = {
+      connection = {
+        id = "Vodafone";
+        type = "gsm";
+        autoconnect = true;
+        autoconnect-priority = -10;
+      };
+      gsm = {
+        apn = "web.vodafone.de";
+        sim-operator-id = "26202";
+        home-only = false;
+      };
+      ipv4.method = "auto";
+      ipv6 = {
+        method = "auto";
+        addr-gen-mode = "default";
+      };
+    };
   };
 
   # Bluetooth
