@@ -29,7 +29,7 @@ let
   ];
 
   # Model IDs for every agent below; bump here only.
-  opus = "anthropic/claude-opus-5-5";
+  opus = "anthropic/claude-opus-5-6";
 
   # Kernel-enforced (Landlock) sandbox profile for opencode. Modeled on
   # nono's own bundled "opencode" preset (see nono.sh/docs/cli/features/
