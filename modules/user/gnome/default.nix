@@ -11,7 +11,18 @@ in
 {
   home.packages = with pkgs; [
     gnomeExtensions.appindicator
-    gnomeExtensions.forge
+    # nixpkgs pins forge to a commit that only declares GNOME <= 50.1, so
+    # GNOME 51 marks it OUT OF DATE. Upstream main declares 51; drop this
+    # override once nixpkgs moves past it.
+    (gnomeExtensions.forge.overrideAttrs (_: {
+      version = "51-unstable-2026-10-31";
+      src = fetchFromGitHub {
+        owner = "forge-ext";
+        repo = "forge";
+        rev = "a458e308b59254ae6e5208ac751be7dbb8ba349b";
+        hash = "sha256-ZhykV0KgbcwVdM7Smd8JkbpDk1mlruS9nIVEhF+vB+Q=";
+      };
+    }))
     # Disabled until this is fixed
     # https://github.com/boerdereinar/copyous/issues/152
     # gnomeExtensions.copyous

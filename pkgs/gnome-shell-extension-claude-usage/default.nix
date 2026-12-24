@@ -13,13 +13,13 @@
 # of a release tag; bump the rev/hash together when updating.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gnome-shell-extension-claude-usage";
-  version = "1.4.1-unstable-2026-08-28";
+  version = "1.7.0-unstable-2026-12-03";
 
   src = fetchFromGitHub {
     owner = "dvdstelt";
     repo = "ClaudeCodeUsage";
-    rev = "4ded0ccd289e48c4f316b5ce7a1ab8c0c2147e55";
-    hash = "sha256-If0KCyJj+ZKLdGSvJbIdCHNm6zptPNv2umiNb9nnCmA=";
+    rev = "b8c8d07ea6f8f3a7c27b65718e87f668bb24e0c6";
+    hash = "sha256-ni6C/ZpX4H2O5GaKF6xrKAAcsQ4LsvlqlkJjlKy2Y+U=";
   };
 
   nativeBuildInputs = [ glib ];
