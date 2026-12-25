@@ -306,6 +306,7 @@ in
           (tool "allow" "git_git_show")
           (tool "allow" "git_git_diff")
           (tool "allow" "git_git_blame")
+          (tool "allow" "git_git_list_refs")
         ];
       };
 
@@ -395,12 +396,14 @@ in
         # enforced.
         (tool "allow" "kubernetes_resources_get")
         (tool "allow" "kubernetes_resources_list")
+        # Lists the kinds a cluster knows, never their contents
+        (tool "allow" "kubernetes_api_resources_list")
         # Stays on "ask": pods_log/nodes_log (may leak credentials, see
         # above); pods_delete/pods_exec/pods_run (delete/exec/create);
         # resources_create_or_update, resources_delete, resources_scale
         # (modify/create/delete).
 
-        # @cyanheads/git-mcp-server (github:cyanheads/git-mcp-server), 28
+        # @cyanheads/git-mcp-server (github:cyanheads/git-mcp-server), 30
         # tools. The server's own tool names already start with "git_",
         # so namespacing with our "git" server key doubles the prefix
         # (e.g. "git_git_status"); verified against the server's tool
@@ -413,6 +416,7 @@ in
         (tool "allow" "git_git_show")
         (tool "allow" "git_git_blame")
         (tool "allow" "git_git_reflog")
+        (tool "allow" "git_git_list_refs")
         (tool "allow" "git_git_changelog_analyze")
         # fetch only updates remote-tracking refs, it never touches your
         # current branch/working tree (unlike pull, which merges)
@@ -422,20 +426,22 @@ in
         # merge/rebase is recoverable via reflog
         (tool "allow" "git_git_pull")
         # clone/init only create new repos: git refuses to clone into a
-        # non-empty dir, and set_working_dir can already `git init`
+        # non-empty dir, and init leaves an existing repo's data alone.
+        # Both also make the new repo the session's working directory.
         (tool "allow" "git_git_clone")
         (tool "allow" "git_git_init")
-        # worktree: list/add/move/prune are harmless; a forced remove can
-        # drop a worktree's uncommitted changes (committed work survives)
+        # worktree: add/move/prune are harmless; remove deletes ignored
+        # files (e.g. .env) even without force, while other uncommitted
+        # changes are captured under a recovery ref first
         (tool "allow" "git_git_worktree")
         # session/context bookkeeping only, no repository mutation
         (tool "allow" "git_git_set_working_dir")
-        (tool "allow" "git_git_clear_working_dir")
         (tool "allow" "git_git_wrapup_instructions")
         # Stays on "ask": git_add/git_commit (modify); git_clean/git_reset
         # (destructive); git_branch/git_tag/git_remote/git_stash (each
-        # bundles list+create+delete in one tool, and rules match tool
-        # names only, not arguments); git_checkout/git_merge/git_rebase/
+        # bundles create+delete in one tool, and rules match tool names
+        # only, not arguments; listing goes through git_list_refs);
+        # git_switch/git_restore/git_revert/git_merge/git_rebase/
         # git_cherry_pick (modify); git_push (publish).
 
         # github-mcp-server (github:github/github-mcp-server). Only the

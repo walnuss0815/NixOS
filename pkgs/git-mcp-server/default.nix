@@ -11,22 +11,23 @@
 # package-lock.json in the npm tarball, so buildNpmPackage can't vendor its
 # runtime dependencies out of the box.
 #
-# ./package.json and ./package-lock.json are vendored copies of the
-# published package.json (with the (unused, bun-only) "devDependencies" and
-# "scripts" fields stripped - "scripts.prepare" runs `bunx husky`, which
-# would otherwise fail during `npm pack` in the install phase since bun
-# isn't part of this build) and a package-lock.json generated once via
-# `npm install --package-lock-only` against its 3 runtime dependencies
-# (cross-spawn, pino, pino-pretty). This makes npmDepsHash reproducible
-# without a bun toolchain, and offline/pinned by Nix instead of fetched at
-# MCP-server-startup time via `npx @cyanheads/git-mcp-server@<version>`.
+# ./package.json and ./package-lock.json are vendored: the published
+# package.json without its "devDependencies" and "scripts" fields (only
+# needed for development), and a package-lock.json generated from it. This makes
+# npmDepsHash reproducible without a bun toolchain, and offline/pinned by
+# Nix instead of fetched at MCP-server-startup time via
+# `npx @cyanheads/git-mcp-server@<version>`.
+#
+# After changing the version, run .github/scripts/fix-pkg-hash.sh on this
+# file. It regenerates both files and updates hash and npmDepsHash; Renovate
+# PRs do this on their own.
 buildNpmPackage rec {
   pname = "git-mcp-server";
-  version = "2.15.3";
+  version = "3.0.4";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@cyanheads/git-mcp-server/-/git-mcp-server-${version}.tgz";
-    hash = "sha512-+Bj0UvHAOCidGX7We1FYPXs/S751jOz6+aH44nR05BUEG4+Zu0hLLj7AjUKepqN99qHvXgqEzeSW+5utoYBQgA==";
+    hash = "sha512-cZa3dLdAI2iiQ0J9sZ1Yi1VHML3EDTWZbKSel+17kDGlu8gC5UfBlIEjSzxGh70RvkF5cWLGbta4F7qVlptNNw==";
   };
 
   postPatch = ''
@@ -34,9 +35,9 @@ buildNpmPackage rec {
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-C9LOlePtzIKtliEosFslqWhQxiKuWVkatn/FaBWnsAw=";
+  npmDepsHash = "sha256-wYKlsEOiRU778JZWFXbqbYRhfrpPj9ENTCdkaR7nvpU=";
 
-  # dist/index.js is already built and published as-is; only the 3 runtime
+  # dist/index.js is already built and published as-is; only the runtime
   # deps need vendoring, there's nothing left to build.
   dontNpmBuild = true;
 
