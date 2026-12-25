@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
-This interview is the whole task. Don't start other planning or design skills (such as `brainstorming`) and don't write files before the list is confirmed; what happens after the grill is the user's call.
+This interview is the whole task. Don't start other planning or design skills (such as `brainstorming`) and don't write files before the list is confirmed; what happens after the grill is the user's call. Exception: if the `project-plan` skill loaded this one, save the list in `docs/development/decisions.md`, even if that file doesn't exist yet, and then go back to `project-plan` instead of stopping.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 

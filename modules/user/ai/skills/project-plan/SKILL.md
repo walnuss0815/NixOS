@@ -1,6 +1,6 @@
 ---
 name: project-plan
-description: Use when starting a new project, splitting larger work into packages or milestones, planning an MVP, continuing or finishing a package from docs/development/work-plan.md, or when the user asks for a project plan, its status, what is running, what is next or what is blocked. Not for a single small change or bug fix.
+description: Use when starting a new project from an idea or a list of decisions, splitting larger work into packages or milestones, planning an MVP, continuing or finishing a package from docs/development/work-plan.md, or when the user asks for a project plan, its status, what is running, what is next or what is blocked. Not for a single small change or bug fix.
 ---
 
 # Project plan
@@ -38,13 +38,16 @@ Write both in the language of the project's docs. The plan stops at packages. Fi
    Never use `git add -f` on these files.
 
 2. **Look for an existing plan** in the main checkout. If there is one, continue it with its own numbering. If the project has history but no plan, ask first: it may exist on another computer.
-3. **Collect the decisions** from the file `grill-me` saved, a file the user names, or the chat, and number them in `decisions.md`.
+3. **Get the decisions** from the file `grill-me` saved, a file the user names, or the chat, and number them in `decisions.md`. Take the first case that applies:
+   - **No idea, or unclear what should be built, for whom and why:** ask for that and wait for the answer. Don't guess it from the directory name.
+   - **An idea, but no decisions:** load the `grill-me` skill and run its interview on the idea. It also has to settle what step 1 of the next section needs. When the user has confirmed its list, continue here in the same session. If the user ends it early, its unanswered questions become open decisions.
+   - **Decisions with gaps or contradictions:** ask only about those, see step 1 of the next section.
 4. **Derive the packages**, see below.
 5. **Ask for approval** of the MVP line, the milestones, the packages and every assumption. Until then every package is `open` and has `approval` under "Needs".
 
 ## From decisions to packages
 
-1. **Find what is missing or contradictory.** Needed: goal, users, what is not in scope, technical base, when the project is finished, MVP or not, and the choices under "How we work". Ask with the question tool; answers become decisions. If much is missing, suggest a round of `@grill-me`, which only the user can start.
+1. **Find what is missing or contradictory.** Needed: goal, users, what is not in scope, technical base, when the project is finished, MVP or not, and the choices under "How we work". Ask with the question tool; answers become decisions. If most of it is missing, load `grill-me` instead.
 2. **List what has to exist** for each decision: which function, part or document? If there is code, check what is already there.
 3. **Test risky assumptions first.** An assumption that could overturn the plan gets a small package in a "Tests first" group before milestone 1. It is done when the result is recorded and the user has decided what follows, whichever way it went.
 4. **Draw the MVP line**, if the user wants an MVP, see below.
