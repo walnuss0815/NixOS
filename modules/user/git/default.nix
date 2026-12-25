@@ -35,6 +35,8 @@ in
       gpg.format = "ssh";
       gpg.ssh.allowedSignersFile = allowedSignersFile;
       commit.gpgsign = true;
+      # Annotated tags only; gpgSign would turn lightweight tags into annotated ones
+      tag.forceSignAnnotated = true;
       lfs.enable = true;
       alias = {
         co = "checkout";
