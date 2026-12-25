@@ -627,6 +627,7 @@ in
       security-audit = ./skills/security-audit;
       observability-audit = ./skills/observability-audit;
       grill-me = ./skills/grill-me;
+      away-mode = ./skills/away-mode;
     };
     context = ./context.md;
   };
