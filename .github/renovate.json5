@@ -46,11 +46,9 @@
   // Renovate can only bump the `version` string in each default.nix - it
   // has no way to compute the matching Nix `hash`. The "Renovate hash fix"
   // workflow (.github/workflows/renovate-fix-hash.yml) recomputes `hash`
-  // and pushes it onto the PR branch. It deliberately leaves
-  // `npmDepsHash` alone, since that depends on the vendored
-  // package-lock.json rather than the tool version; refresh it by hand
-  // (e.g. `nix-prefetch-npm-deps`) only when those runtime dependencies
-  // change.
+  // and pushes it onto the PR branch. For git-mcp-server it also
+  // regenerates the vendored package.json and package-lock.json and
+  // updates `npmDepsHash`.
   //
   // The opencode plugin managers at the end are plain npm or git-tag spec
   // strings that Nix never builds or hashes, so those PRs are mergeable as-is once

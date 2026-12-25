@@ -1,12 +1,14 @@
 name: Renovate hash fix
 
 # Renovate's customManagers (.github/renovate.json5) can only bump the
-# `version` string in pkgs/*/default.nix - it has no way to compute the
-# matching Nix `hash`. This workflow closes that gap: it recomputes the
-# correct hash for whichever pkgs/*/default.nix files a Renovate PR
-# touched (.github/scripts/fix-pkg-hash.sh), verifies the result actually
-# builds, and pushes the fix back onto the PR branch so the normal
-# flake-check job (ci.yml) goes green without a human in the loop.
+# `version` (or `rev`) string in pkgs/*/default.nix - it has no way to
+# compute the matching Nix `hash`. This workflow closes that gap: it
+# recomputes the correct hash for whichever pkgs/*/default.nix files a
+# Renovate PR touched (.github/scripts/fix-pkg-hash.sh, which also
+# refreshes the vendored npm lockfile of git-mcp-server), verifies the
+# result actually builds, and pushes the fix back onto the PR branch so
+# the normal flake-check job (ci.yml) goes green without a human in the
+# loop.
 on:
   pull_request:
     paths:
