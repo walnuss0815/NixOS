@@ -39,6 +39,7 @@ These are the user's standing choices. Don't ask them again for each package.
 | User approves each package design | Yes |
 | User approves each implementation plan | Yes |
 | Packages at once | 2 |
+| Tests | Scoped per package, full suite once per milestone |
 
 <!-- The filled-in values are the defaults. The user always merges pull requests personally. -->
 

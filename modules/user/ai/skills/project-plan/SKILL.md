@@ -103,12 +103,16 @@ The table is the source. After every change, go through the table and bring each
 
 **Parallel packages:** each gets its own worktree and branch from the current base branch, at most as many as "How we work" allows, and only if they don't touch the same part. Within one worktree, one implementer at a time.
 
+**Tests:** while a package is built, reviewed and fixed, run only the tests for the code it changes and for what uses that code directly, selected by file or name. The full suite runs once at the end of a milestone, after its last package is merged and before the milestone counts as done. A package that changes shared parts (data model, API, test setup) also runs it once, before it is merged. A failure in the full suite is fixed before the next milestone starts.
+
+This is the default; a different "Tests" setting under "How we work" wins. It is the user's instruction and replaces every step in other skills that asks for the full suite: as a baseline, before a commit, and before or after a merge. Reviewers use the existing results. Subagents don't know this rule, so put it into every prompt for one that may run tests, with the test files that belong to the package.
+
 **Package of another session:** it may still be running or may have crashed. Ask before you take it over. If the user is away, leave it alone.
 
 **Finish a package:**
 
 1. After its final review, and before superpowers deletes its working files, copy the decisions agents made (`Ruling:` lines) to `decisions.md`.
-2. Check "Done when" yourself.
+2. Check "Done when" yourself, with the scoped tests.
 3. Set `waiting for merge` with the pull request link, or `done` if it is merged.
 4. Once it is `done`, set every package that needed it to `ready` if nothing else is missing.
 
