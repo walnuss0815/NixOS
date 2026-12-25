@@ -493,7 +493,7 @@ in
         # PONYTAIL_DEFAULT_MODE in the wrapper above; `/ponytail <level>`
         # overrides it persistently via ~/.config/opencode/.ponytail-active,
         # which lies inside the already-granted opencode config dir.
-        "@dietrichgebert/ponytail@5.3.2"
+        "@dietrichgebert/ponytail@5.4.0"
         # superpowers (obra/superpowers): a skills library (brainstorming,
         # writing-plans, subagent-driven-development, TDD, debugging, ...)
         # plus ~1.1k tokens of bootstrap prepended to the first message of
