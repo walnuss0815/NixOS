@@ -1,10 +1,9 @@
 name: Renovate lock update
 
 # Renovate's customManagers (.github/renovate.json5) can only bump the
-# input versions in flake.nix (nixpkgs-stable, lanzaboote, disko) - it has
-# no way to update flake.lock. This workflow closes that gap: it re-locks
-# just the inputs whose URL changed and pushes the result back onto the PR
-# branch.
+# input versions in flake.nix (lanzaboote, disko) - it has no way to update
+# flake.lock. This workflow closes that gap: it re-locks just the inputs
+# whose URL changed and pushes the result back onto the PR branch.
 on:
   pull_request:
     paths:

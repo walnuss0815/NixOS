@@ -9,11 +9,11 @@
   //    `nix flake update`. Renovate's "nix" manager (still beta) only
   //    touches flake.lock, so it's explicitly disabled here rather than
   //    just relying on its upstream default of `enabled: false`.
-  //  - the `nixpkgs-stable` input's release branch (e.g. nixos-26.05),
-  //    tracked via the customManagers entry below instead, since that's
-  //    a plain string bump the "nix" manager doesn't handle at all.
   //  - the `lanzaboote` and `disko` inputs, pinned to a release tag in
-  //    flake.nix, tracked via customManagers for the same reason.
+  //    flake.nix, tracked via customManagers below, since that's a plain
+  //    string bump the "nix" manager doesn't handle at all. See
+  //    .github/workflows/renovate-update-lock.yml for the matching
+  //    flake.lock refresh.
   //  - the packages under pkgs/, tracked below via customManagers
   //    instead.
   //  - the opencode plugin versions in modules/user/ai/opencode.nix,
@@ -54,19 +54,6 @@
   // strings that Nix never builds or hashes, so those PRs are mergeable as-is once
   // CI is green.
   customManagers: [
-    {
-      customType: 'regex',
-      description: 'nixpkgs-stable release branch (tracks NixOS/nixpkgs stable tags, e.g. 26.05). See .github/workflows/renovate-update-lock.yml for the matching flake.lock refresh.',
-      managerFilePatterns: ['/^flake\\.nix$/'],
-      matchStrings: ['nixpkgs-stable\\.url = "github:NixOS/nixpkgs/nixos-(?<currentValue>[0-9]+\\.[0-9]+)";'],
-      datasourceTemplate: 'github-tags',
-      depNameTemplate: 'NixOS/nixpkgs',
-      // NixOS/nixpkgs tags include plenty of non-release noise (-beta,
-      // -pre, v192, black@..., etc.) alongside the clean "26.05"-style
-      // final release tags. Anchoring on exactly two numeric groups
-      // filters out everything except those final release tags.
-      versioningTemplate: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)$',
-    },
     {
       customType: 'regex',
       description: 'claude-swap version pin (GitHub release tags, vX.Y.Z)',
