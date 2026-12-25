@@ -6,9 +6,9 @@ name: Renovate hash fix
 # recomputes the correct hash for whichever pkgs/*/default.nix files a
 # Renovate PR touched (.github/scripts/fix-pkg-hash.sh, which also
 # refreshes the vendored npm lockfile of git-mcp-server), verifies the
-# result actually builds, and pushes the fix back onto the PR branch so
-# the normal flake-check job (ci.yml) goes green without a human in the
-# loop.
+# result actually builds, and pushes the fix back onto the PR branch.
+# GitHub holds the CI run for that commit until someone approves it on the
+# PR ("Approve workflows to run").
 on:
   pull_request:
     paths:
@@ -19,9 +19,7 @@ permissions:
 
 jobs:
   fix-hash:
-    # Scope this to Renovate's own PRs by branch prefix, since this
-    # repo's Renovate runs with a PAT (not the hosted GitHub App), so PR
-    # authorship shows as the PAT owner rather than `renovate[bot]`.
+    # Scope this to Renovate's own PRs by branch prefix.
     # Note this is defence in depth, not the only safeguard: for PRs
     # from forks, GITHUB_TOKEN is read-only regardless of the
     # `permissions:` above, so a fork PR could never get this workflow
@@ -49,7 +47,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          changed=$(git diff --name-only "$BASE_SHA" HEAD -- 'pkgs/*/default.nix')
+          changed=$(git diff --name-only "$BASE_SHA"...HEAD -- 'pkgs/*/default.nix')
           if [ -z "$changed" ]; then
             echo "No pkgs/*/default.nix changes in this PR, nothing to do."
             exit 0
