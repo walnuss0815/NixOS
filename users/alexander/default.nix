@@ -148,10 +148,10 @@
     vesktop
     thunderbird
 
-    # Must come from the same nixpkgs as the hosts' graphics driver, not
-    # pkgsStable: a stable build loads an older libgbm than the unstable
-    # Mesa in /run/opengl-driver, so WebKit fails to create an EGL display
-    # and the Home page stays blank.
+    # Must come from the same nixpkgs as the hosts' graphics driver: a build
+    # from an older release loads an older libgbm than the Mesa in
+    # /run/opengl-driver, so WebKit fails to create an EGL display and the
+    # Home page stays blank.
     bambu-studio
 
     # LibreOffice
