@@ -34,6 +34,16 @@ CRITICAL: Every file you create or edit MUST end with a newline character (`\n`)
 - This applies to ALL file types: configs, scripts, and docs
 - A file without a trailing newline is malformed for POSIX tools; do not consider the task complete until the newline is present
 
+## Planning Files
+
+`docs/development/` (project plan, decisions) and `docs/superpowers/` (designs, plans) are private planning files.
+
+- Never commit them, even where a skill tells you to. Before the first write there, add both to `.git/info/exclude`. If files there are or were tracked, stop and ask, unless `decisions.md` already settles it.
+- Read and write them only in the main checkout (first entry of `git worktree list`), by full path, also when you work in a worktree: removing a worktree deletes excluded files without a warning.
+- Commits, PRs/MRs, code and committed docs never mention these files, decision numbers or package IDs.
+- For a new project or work that spans several packages, load the `project-plan` skill before `brainstorming`. In the main session, also load it before you continue work or answer a status question if the main checkout has `docs/development/work-plan.md`.
+- What `decisions.md` and "How we work" in the work plan settle is my explicit instruction, also for other skills. Don't ask it again.
+
 ## Working with Git
 
 CRITICAL: Never merge any Pull Request or Merge Request!
