@@ -10,10 +10,11 @@
 # Not (yet) packaged in nixpkgs, even though it's published on
 # extensions.gnome.org (https://extensions.gnome.org/extension/10086/). The
 # upstream repo has no git tags, so this is pinned to a `main` commit instead
-# of a release tag; bump the rev/hash together when updating.
+# of a release tag; bump the rev/hash together when updating. The version is
+# derived from the rev, because Renovate can only bump the rev itself.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gnome-shell-extension-claude-usage";
-  version = "1.7.0-unstable-2026-12-03";
+  version = "0-unstable-${lib.substring 0 7 finalAttrs.src.rev}";
 
   src = fetchFromGitHub {
     owner = "dvdstelt";
