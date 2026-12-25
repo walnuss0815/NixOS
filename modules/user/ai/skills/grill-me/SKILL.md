@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
-This interview is the whole task. Don't start other planning or design skills (such as `brainstorming`) and don't write files; what happens after the grill is the user's call.
+This interview is the whole task. Don't start other planning or design skills (such as `brainstorming`) and don't write files before the list is confirmed; what happens after the grill is the user's call.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
@@ -34,4 +34,6 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Then post every settled decision as one numbered list, grouped by branch, one line each. Ask the user to confirm or correct it (with the `question` tool: options `Confirm (Recommended)` and `Correct something`); apply corrections, ask any questions they open, and post the list again. If the user ends the session early, post the list anyway with the still-open questions under it.
 
-Don't act on any decision (no edits, no builds, no files) until the user confirms the list.
+Once the list is confirmed, or the user ends early, save it: add it to `docs/development/decisions.md` in the main checkout if that file exists, continuing its numbering, otherwise write `docs/superpowers/specs/<YYYY-MM-DD>-<topic>-decisions.md` there. In the file, give each decision its reason and the rejected options; put unanswered questions under "Open". Before writing, make sure `.git/info/exclude` lists `docs/development/` and `docs/superpowers/`. Then give the user the full path.
+
+Don't act on any decision (no edits, no builds, no files other than that list) until the user confirms the list.
