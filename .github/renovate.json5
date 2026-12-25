@@ -4,7 +4,7 @@
     'config:recommended',
   ],
 
-  // This repo's dependencies are pinned four different ways:
+  // This repo's dependencies are pinned in different ways:
   //  - flake.nix inputs -> flake.lock, updated manually via
   //    `nix flake update`. Renovate's "nix" manager (still beta) only
   //    touches flake.lock, so it's explicitly disabled here rather than
@@ -12,8 +12,9 @@
   //  - the `nixpkgs-stable` input's release branch (e.g. nixos-26.05),
   //    tracked via the customManagers entry below instead, since that's
   //    a plain string bump the "nix" manager doesn't handle at all.
-  //  - the tool versions vendored under pkgs/ (kubernetes-mcp-server,
-  //    git-mcp-server, claude-swap), tracked below via customManagers
+  //  - the `lanzaboote` and `disko` inputs, pinned to a release tag in
+  //    flake.nix, tracked via customManagers for the same reason.
+  //  - the packages under pkgs/, tracked below via customManagers
   //    instead.
   //  - the opencode plugin versions in modules/user/ai/opencode.nix,
   //    which are npm or git-tag specs opencode resolves at runtime rather than
@@ -21,6 +22,11 @@
   nix: {
     enabled: false,
   },
+
+  // The hash and lock workflows push their fix onto Renovate's branches.
+  // Without this, Renovate takes that commit for a manual edit and stops
+  // updating the PR.
+  gitIgnoredAuthors: ['41898282+github-actions[bot]@users.noreply.github.com'],
 
   // pkgs/git-mcp-server vendors a trimmed package.json +
   // package-lock.json purely so buildNpmPackage can fetch its small set of
@@ -87,6 +93,47 @@
       matchStrings: ['version = "(?<currentValue>[^"]+)";'],
       datasourceTemplate: 'npm',
       depNameTemplate: '@cyanheads/git-mcp-server',
+    },
+    {
+      customType: 'regex',
+      description: 'lanzaboote and disko flake inputs (git tags)',
+      managerFilePatterns: ['/^flake\\.nix$/'],
+      matchStrings: ['url = "github:(?<depName>nix-community/(?:lanzaboote|disko))/(?<currentValue>v[^"]+)"'],
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      description: 'disko version in the install docs, kept in step with flake.nix',
+      managerFilePatterns: ['/^README\\.md$/', '/^hosts/owhug-pc1/.+\\.nix$/'],
+      matchStrings: ['github:(?<depName>nix-community/disko)/(?<currentValue>v[^#]+)#disko-install'],
+      datasourceTemplate: 'github-tags',
+    },
+    {
+      customType: 'regex',
+      description: 'forge GNOME extension version pin (GitHub release tags, vX.Y.Z)',
+      managerFilePatterns: ['/^pkgs/gnome-shell-extension-forge/default\\.nix$/'],
+      matchStrings: ['version = "(?<currentValue>[^"]+)";'],
+      datasourceTemplate: 'github-releases',
+      depNameTemplate: 'jcrussell/forge',
+      extractVersionTemplate: '^v(?<version>.*)$',
+    },
+    {
+      customType: 'regex',
+      description: 'rbw-pinentry-keyring version pin (git tags)',
+      managerFilePatterns: ['/^pkgs/rbw-pinentry-keyring/default\\.nix$/'],
+      matchStrings: ['version = "(?<currentValue>[^"]+)";'],
+      datasourceTemplate: 'github-tags',
+      depNameTemplate: 'doy/rbw',
+    },
+    {
+      customType: 'regex',
+      description: 'claude-usage GNOME extension commit pin (upstream has no tags)',
+      managerFilePatterns: ['/^pkgs/gnome-shell-extension-claude-usage/default\\.nix$/'],
+      matchStrings: ['rev = "(?<currentDigest>[a-f0-9]{40})";'],
+      datasourceTemplate: 'git-refs',
+      depNameTemplate: 'dvdstelt/ClaudeCodeUsage',
+      packageNameTemplate: 'https://github.com/dvdstelt/ClaudeCodeUsage',
+      currentValueTemplate: 'main',
     },
     // The opencode plugin pins live in one `plugins` array, so they get
     // a manager each with an explicit depNameTemplate rather than a shared
