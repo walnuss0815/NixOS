@@ -482,7 +482,7 @@ in
         # 3.x targets OpenCode 2 only (2.2.1 is the last 1.x release).
         # After the first start run /connect, pick Anthropic, then
         # "Import Claude Code subscription".
-        "opencode-claude-auth@3.0.0"
+        "opencode-claude-auth@3.0.1"
         # ponytail ("lazy senior dev" ruleset): appends ~1.3k tokens of
         # rules to the system prompt every turn that push the model to
         # reuse existing code, stdlib and platform features before writing
