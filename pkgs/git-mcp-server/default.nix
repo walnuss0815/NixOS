@@ -27,7 +27,7 @@ buildNpmPackage rec {
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@cyanheads/git-mcp-server/-/git-mcp-server-${version}.tgz";
-    hash = "sha512-cZa3dLdAI2iiQ0J9sZ1Yi1VHML3EDTWZbKSel+17kDGlu8gC5UfBlIEjSzxGh70RvkF5cWLGbta4F7qVlptNNw==";
+    hash = "sha512-Z1NASrcnkNj4hF5CICwK9yZDTJW006aUJxsAswiVPtXoNOWdjqbG4QPs69wVuLVqCxTyH/lXWM7AKvjeDl0wTA==";
   };
 
   postPatch = ''
@@ -35,7 +35,7 @@ buildNpmPackage rec {
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-wYKlsEOiRU778JZWFXbqbYRhfrpPj9ENTCdkaR7nvpU=";
+  npmDepsHash = "sha256-pbxGdr48wOwky+o8Yk8luVusdjwsC0UjcCAiLHOefpA=";
 
   # dist/index.js is already built and published as-is; only the runtime
   # deps need vendoring, there's nothing left to build.
