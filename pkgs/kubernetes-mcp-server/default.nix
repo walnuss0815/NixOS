@@ -20,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://registry.npmjs.org/kubernetes-mcp-server-linux-amd64/-/kubernetes-mcp-server-linux-amd64-${finalAttrs.version}.tgz";
-    hash = "sha512-VW5wRdetbJmfCHkCEBA808bgJJRL1GCfkSZ17J+SJJuNiKcvjibcGR32272WKtwd3Td4ZVrOPomExKgCNE16jA==";
+    hash = "sha512-/+mu3Cgftr/WhD3m0gSDeiLDqF9RUTiZKZtlgFbgAlsgdb/0+SW/UQB01pk13vL5uhmwO2rC+Aeagfcdtq2rnw==";
   };
 
   # Keep the extracted "package/" prefix instead of the default behaviour
