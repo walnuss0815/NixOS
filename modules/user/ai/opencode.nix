@@ -1,7 +1,7 @@
 # opencode configuration: global tool settings (permissions, providers,
-# plugins), skills and context, plus the packaged claude-swap wrapper and
-# the service/terminal client config. The MCP servers this talks to are
-# defined in ./mcp.nix and merged in below via enableMcpIntegration.
+# plugins), skills and context, plus the service/terminal client config.
+# The MCP servers this talks to are defined in ./mcp.nix and merged in
+# below via enableMcpIntegration.
 #
 # Filesystem sandboxing: programs.opencode.package below is swapped for a
 # wrapper that runs the real opencode binary under `nono` (Landlock-enforced
@@ -90,19 +90,6 @@ let
         "$XDG_DATA_HOME/opencode"
         "$XDG_DATA_HOME/opentui"
         "$TMPDIR"
-      ];
-      # Single-file, not the whole ~/.claude directory: the
-      # opencode-claude-auth plugin (in the plugin list below) reads its
-      # Claude Code OAuth credentials from exactly this file on Linux
-      # (README: "~/.claude/.credentials.json (fallback, works on all
-      # platforms)") and rewrites it in place whenever it refreshes a
-      # near-expiry token - re-read every ~30s in-process for the whole
-      # session, so unlike the GitHub token this can't be moved to a
-      # one-shot pre-session hook. The rest of ~/.claude/ (other projects'
-      # conversation transcripts, daemon control key, session keys) stays
-      # outside the sandbox entirely.
-      allow_file = [
-        "$HOME/.claude/.credentials.json"
       ];
       # Read-only exceptions to the (required, otherwise unconditional)
       # deny_credentials group, which blocks all of ~/.ssh so an agent can
@@ -260,7 +247,6 @@ let
 in
 {
   home.packages = [
-    (pkgs.callPackage ../../../pkgs/claude-swap { })
     # For manual profile inspection/debugging: `nono profile show
     # opencode-nixos`, `nono why --path ... --op ...`, etc.
     pkgs.nono
@@ -484,10 +470,6 @@ in
       # puts the version under review. Bumps come from Renovate (see
       # .github/renovate.json5).
       "plugins" = [
-        # 3.x targets OpenCode 2 only (2.2.1 is the last 1.x release).
-        # After the first start run /connect, pick Anthropic, then
-        # "Import Claude Code subscription".
-        "opencode-claude-auth@3.0.0"
         # ponytail ("lazy senior dev" ruleset): appends ~1.3k tokens of
         # rules to the system prompt every turn that push the model to
         # reuse existing code, stdlib and platform features before writing

@@ -56,15 +56,6 @@
   customManagers: [
     {
       customType: 'regex',
-      description: 'claude-swap version pin (GitHub release tags, vX.Y.Z)',
-      managerFilePatterns: ['/^pkgs/claude-swap/default\\.nix$/'],
-      matchStrings: ['version = "(?<currentValue>[^"]+)";'],
-      datasourceTemplate: 'github-releases',
-      depNameTemplate: 'realiti4/claude-swap',
-      extractVersionTemplate: '^v(?<version>.*)$',
-    },
-    {
-      customType: 'regex',
       description: 'kubernetes-mcp-server version pin (npm)',
       managerFilePatterns: ['/^pkgs/kubernetes-mcp-server/default\\.nix$/'],
       matchStrings: ['version = "(?<currentValue>[^"]+)";'],
@@ -127,14 +118,6 @@
     // the match anchored tightly enough not to catch neighbouring strings
     // in the same file such as the "@ai-sdk/openai-compatible" provider
     // npm values.
-    {
-      customType: 'regex',
-      description: 'opencode-claude-auth plugin pin (npm)',
-      managerFilePatterns: ['/^modules/user/ai/opencode\\.nix$/'],
-      matchStrings: ['"opencode-claude-auth@(?<currentValue>[^"]+)"'],
-      datasourceTemplate: 'npm',
-      depNameTemplate: 'opencode-claude-auth',
-    },
     {
       customType: 'regex',
       description: 'ponytail opencode plugin pin (npm)',
