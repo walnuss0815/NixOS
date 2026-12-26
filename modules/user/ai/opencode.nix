@@ -501,7 +501,7 @@ in
         # npm, so pinned by git tag; OpenCode 2 needs v6.4.1 or later.
         # Runs alongside ponytail on purpose: ponytail limits the size of a
         # change, superpowers drives the process around it.
-        "superpowers@git+https://github.com/obra/superpowers.git#v7.0.2"
+        "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0"
       ];
       "providers" = {
         "rpp-ai-proxy" = {
