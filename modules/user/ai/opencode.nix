@@ -18,18 +18,41 @@ let
   tool = effect: action: rule effect action "*";
 
   # GitLab MCP servers (./mcp.nix, exact tool allowlist there): every
-  # loaded get_*/list_* tool is a lookup, the rest (save_merge_request)
-  # asks. accept_merge_request is not loaded; the deny is a second line of
+  # loaded get_*/list_* tool is a lookup. save_merge_request is allowed so
+  # that an unattended dev-build run can open its merge request.
+  # accept_merge_request is not loaded; the deny is a second line of
   # defense should the allowlist header ever be ignored.
   gitlabRules = server: [
     (tool "ask" "${server}_*")
     (tool "allow" "${server}_get_*")
     (tool "allow" "${server}_list_*")
+    (tool "allow" "${server}_save_merge_request")
     (tool "deny" "${server}_accept_merge_request")
   ];
 
   # Model IDs for every agent below; bump here only.
   opus = "anthropic/claude-opus-5-6";
+  sonnet = "anthropic/claude-sonnet-5-5";
+
+  # Subagents of the dev-build skill run unattended: a question or a pending
+  # approval prompt would block the whole run without a timeout. Everything
+  # that would ask is therefore denied; they use git in the shell.
+  unattended = [
+    (tool "deny" "question")
+    (tool "deny" "subagent")
+    # Workflows for the main session; denied skills are also hidden.
+    (rule "deny" "skill" "grill-me")
+    (rule "deny" "skill" "dev-plan")
+    (rule "deny" "skill" "dev-build")
+    (tool "deny" "git_*")
+    (tool "deny" "github_*")
+    (tool "deny" "gitlab-com_*")
+    (tool "deny" "gitlab-ocd_*")
+    (tool "deny" "kubernetes_*")
+    (rule "deny" "read" "*.env")
+    (rule "deny" "read" "*.env.*")
+    (rule "allow" "read" "*.env.example")
+  ];
 
   # Kernel-enforced (Landlock) sandbox profile for opencode. Modeled on
   # nono's own bundled "opencode" preset (see nono.sh/docs/cli/features/
@@ -218,10 +241,6 @@ let
       # need an extra sandbox grant. A pre-set value still wins.
       export PONYTAIL_DEFAULT_MODE="''${PONYTAIL_DEFAULT_MODE:-full}"
 
-      # Stops superpowers' brainstorming visual companion from loading its
-      # logo from primeradiant.com (usage telemetry). A pre-set value wins.
-      export SUPERPOWERS_DISABLE_TELEMETRY="''${SUPERPOWERS_DISABLE_TELEMETRY:-1}"
-
       # nono refuses to grant $HOME or its ancestors (Landlock can't enforce the
       # credential denies beneath them), so start in a fixed private dir instead.
       # It must be stable: opencode scopes sessions by directory, so a random dir
@@ -313,6 +332,29 @@ in
           (tool "allow" "git_git_blame")
           (tool "allow" "git_git_list_refs")
         ];
+        # Used by the dev-build skill, which passes its own (stronger) model
+        # to dev-implementer for packages marked risky.
+        dev-implementer = {
+          description = "Implements one work package of a dev-plan plan, with tests and commits. Used by the dev-build skill.";
+          mode = "subagent";
+          model = sonnet;
+          system = builtins.readFile ./agents/dev-implementer.md;
+          permissions = unattended;
+        };
+        dev-reviewer = {
+          description = "Reviews a work package or milestone against its plan without changing anything. Used by the dev-build skill.";
+          mode = "subagent";
+          model = opus;
+          system = builtins.readFile ./agents/dev-reviewer.md;
+          permissions = unattended ++ [ (tool "deny" "edit") ];
+        };
+        dev-tester = {
+          description = "Tries out a milestone like a new user who only has the README, without changing anything. Used by the dev-build skill.";
+          mode = "subagent";
+          model = opus;
+          system = builtins.readFile ./agents/dev-tester.md;
+          permissions = unattended ++ [ (tool "deny" "edit") ];
+        };
       };
 
       # Ordered rules, last match wins: each broad rule below comes before
@@ -470,10 +512,14 @@ in
         (tool "allow" "github_get_me")
         (tool "allow" "github_get_file_contents")
         (tool "allow" "github_search_repositories")
+        # Opening and updating pull requests must not stop an unattended
+        # dev-build run; merging is not possible with the loaded tools.
+        (tool "allow" "github_create_pull_request")
+        (tool "allow" "github_update_pull_request")
         # Stays on "ask": actions_run_trigger (re-run/cancel workflows);
-        # create_pull_request, update_pull_request, add_issue_comment,
-        # issue_write (publish on GitHub); create_repository,
-        # fork_repository (create a repository on GitHub).
+        # add_issue_comment, issue_write (publish on GitHub);
+        # create_repository, fork_repository (create a repository on
+        # GitHub).
       ]
       ++ gitlabRules "gitlab-com"
       ++ gitlabRules "gitlab-ocd";
@@ -505,14 +551,6 @@ in
         # overrides it persistently via ~/.config/opencode/.ponytail-active,
         # which lies inside the already-granted opencode config dir.
         "@dietrichgebert/ponytail@5.4.0"
-        # superpowers (obra/superpowers): a skills library (brainstorming,
-        # writing-plans, subagent-driven-development, TDD, debugging, ...)
-        # plus ~1.1k tokens of bootstrap prepended to the first message of
-        # every top-level session (subagent sessions are skipped). Not on
-        # npm, so pinned by git tag; OpenCode 2 needs v6.4.1 or later.
-        # Runs alongside ponytail on purpose: ponytail limits the size of a
-        # change, superpowers drives the process around it.
-        "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0"
       ];
       "providers" = {
         "anthropic" = {
@@ -641,9 +679,14 @@ in
       git-commit = ./skills/git-commit.md;
       security-audit = ./skills/security-audit;
       observability-audit = ./skills/observability-audit;
+      # Idea -> plan -> unattended build, plus helpers. The model loads them
+      # when their description fits; @mention starts them by hand.
       grill-me = ./skills/grill-me;
-      project-plan = ./skills/project-plan;
-      away-mode = ./skills/away-mode;
+      dev-plan = ./skills/dev-plan;
+      dev-build = ./skills/dev-build;
+      dev-debug = ./skills/dev-debug;
+      dev-skill = ./skills/dev-skill;
+      dev-diagnose = ./skills/dev-diagnose;
     };
     context = ./context.md;
   };

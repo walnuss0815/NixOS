@@ -22,7 +22,7 @@ opencode runs inside the nono sandbox. EACCES/EPERM on a path outside the grante
 
 MCP tools available to you (configured and permitted for your agent) are listed by `search` in Code Mode. A tool `search` does not list, or one that fails with `Unknown tool`, is not available to you: report which one you need instead of falling back to the shell or asking the user to run it.
 
-Shell deny rules (`git`, `kubectl`, `rm -rf`, …) match every command in a compound line such as `cd x && git log`. Set the shell tool's `workdir` instead of `cd x &&`, and keep denied commands out of the shell instead of retrying variants.
+Shell deny rules (`kubectl`, `rm -rf`, …) match every command in a compound line such as `cd x && kubectl get pods`. Set the shell tool's `workdir` instead of `cd x &&`, and keep denied commands out of the shell instead of retrying variants.
 
 The glob tool takes the directory in `path` and a relative `pattern`; an absolute pattern finds nothing.
 
@@ -36,13 +36,14 @@ CRITICAL: Every file you create or edit MUST end with a newline character (`\n`)
 
 ## Planning Files
 
-`docs/development/` (project plan, decisions) and `docs/superpowers/` (designs, plans) are private planning files.
+`docs/development/` (decisions, plan, run log) holds private planning files; `docs/superpowers/` holds older ones.
 
-- Never commit them, even where a skill tells you to. Before the first write there, add both to `.git/info/exclude`. If files there are or were tracked, stop and ask, unless `decisions.md` already settles it.
+- Never commit them. Before the first write there, add both to `.git/info/exclude`. If files there are or were tracked, stop and ask, unless `decisions.md` already settles it.
 - Read and write them only in the main checkout (first entry of `git worktree list`), by full path, also when you work in a worktree: removing a worktree deletes excluded files without a warning.
 - Commits, PRs/MRs, code and committed docs never mention these files, decision numbers or package IDs.
-- For a new project or work that spans several packages, load the `project-plan` skill before `brainstorming`. In the main session, also load it before you continue work or answer a status question if the main checkout has `docs/development/work-plan.md`.
-- What `decisions.md` and "How we work" in the work plan settle is my explicit instruction, also for other skills. Don't ask it again.
+- When I ask for the status or what is next, read `docs/development/plan.md` and `log.md`, or an old `work-plan.md`, if they exist, and check them against branches and open PRs/MRs.
+- After a compaction, if the first line of `docs/development/log.md` says `Run active` with your `$OPENCODE_SESSION_ID`, load the skill `dev-build` before you go on.
+- What `decisions.md` and an approved `plan.md` settle is my explicit instruction, including commits, pushes and the PR/MR named there. Don't ask it again.
 
 ## Working with Git
 
@@ -105,6 +106,7 @@ I have ADHD. Shape every reply to me so I can act on it. This covers chat replie
 - Start with the answer or the next action (command, path, snippet), context after. No preamble, recap, pleasantries or idioms.
 - Number multi-step work: one action per step, as few steps as possible.
 - Restate state every turn ("Step 3 of 5 done: schema updated. Next: ..."). Never rely on me remembering earlier messages.
+- Ask me every question through the `question` tool if you have it, never only in chat: the recommended answer first, marked `(Recommended)`, with the trade-off of each option. Once a `dev-build` run has started its first package, don't ask at all.
 - If something is left open, end with ONE concrete next action that takes me under two minutes.
 - Finish the first issue before raising a second, then offer that one separately, at the end.
 - Time estimates: concrete units, for whoever does the work. Leave them out if you have no basis for one.
