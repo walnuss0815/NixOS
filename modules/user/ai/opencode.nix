@@ -45,9 +45,8 @@ let
   # without it, every bash-tool invocation of a store-packaged binary
   # fails with "directory is not readable inside the sandbox". Grants:
   # CWD (via --allow-cwd in the wrapper below), opencode's own XDG state/
-  # config/cache/data dirs, ~/.claude (see the filesystem grants), $TMPDIR
-  # (opencode writes editor-buffer/clipboard temp files with unpredictable
-  # names there). No other fixed
+  # config/cache/data dirs, $TMPDIR (opencode writes editor-buffer/clipboard
+  # temp files with unpredictable names there). No other fixed
   # directories are granted - add project-specific extras via a
   # ".opencode-sandbox.jsonc"/".json" file in the project root instead (see
   # the wrapper script below and `nono profile guide`).
@@ -91,13 +90,6 @@ let
         "$XDG_DATA_HOME/opencode"
         "$XDG_DATA_HOME/opentui"
         "$TMPDIR"
-        # Claude Code's login for the claude-agent provider. Claude Code
-        # replaces .credentials.json on every token refresh, and Landlock
-        # ties a single-file grant to the old inode, so it has to be the
-        # whole directory. This also exposes the transcripts of all
-        # projects, and a write to settings.json can add hooks that a
-        # claude started outside the sandbox would run.
-        "$HOME/.claude"
       ];
       # Read-only exceptions to the (required, otherwise unconditional)
       # deny_credentials group, which blocks all of ~/.ssh so an agent can
@@ -505,14 +497,14 @@ in
           "settings"."cache"."ttl" = "1h";
         };
         # OpenCode's built-in Claude Agent provider: runs the installed
-        # claude binary, which makes the API calls on the Claude plan, with
-        # the normal login from `claude auth login`. After the first start
-        # run /connect and pick "Claude Agent". configDir is the default
-        # location, but has to be set: otherwise claude keeps .claude.json
-        # directly in $HOME, which the sandbox denies.
+        # claude binary, which makes the API calls on the Claude plan. It
+        # gets its own login folder inside the already granted opencode data
+        # dir, so ~/.claude stays outside the sandbox. Sign in once with
+        #   CLAUDE_CONFIG_DIR="$HOME/.local/share/opencode/claude" claude auth login
+        # then run /connect and pick "Claude Agent".
         "claude-agent" = {
           "settings" = {
-            "configDir" = "~/.claude";
+            "configDir" = "~/.local/share/opencode/claude";
           };
         };
         "rpp-ai-proxy" = {
