@@ -23,6 +23,16 @@ let
       exec lpac "$@"
     '';
   };
+
+  # Battery Health Charging writes the charge limits through a root helper.
+  # Its "Install" button would put helper and polkit rule in place by hand;
+  # the extension checks both byte for byte, so build them from its files.
+  batteryHealthCharging = pkgs.gnomeExtensions.battery-health-charging;
+  bhcResources = "${batteryHealthCharging}/share/gnome-shell/extensions/${batteryHealthCharging.extensionUuid}/resources";
+  bhcHelperPath = "/usr/local/bin/batteryhealthchargingctl-alexander";
+  bhcHelper = pkgs.runCommand "batteryhealthchargingctl" { } ''
+    install -m755 ${bhcResources}/batteryhealthchargingctl $out
+  '';
 in
 {
   imports = [
@@ -178,7 +188,20 @@ in
 
     # Secure Boot key management / troubleshooting (see boot.lanzaboote)
     sbctl
+
+    # Enabled in modules/user/gnome
+    batteryHealthCharging
   ];
+
+  # Root helper and polkit rule for Battery Health Charging (see above)
+  systemd.tmpfiles.rules = [ "L+ ${bhcHelperPath} - - - - ${bhcHelper}" ];
+  environment.etc."polkit-1/rules.d/10-dem.batteryhealthcharging.setthreshold-alexander.rules".source =
+    pkgs.runCommand "battery-health-charging.rules" { } ''
+      substitute ${bhcResources}/10-dem.batteryhealthcharging.setthreshold.rules $out \
+        --replace-fail '{{TOOL_USER}}' alexander \
+        --replace-fail '{{PROGRAM_CONDITION}}' \
+          'action.lookup("program") === "${bhcHelperPath}" || action.lookup("program") === "${bhcHelper}"'
+    '';
 
   # Enable firmware update tool
   services.fwupd.enable = true;

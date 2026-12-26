@@ -114,6 +114,8 @@ in
           "appindicatorsupport@rgcjonas.gmail.com"
           "forge@jcrussell.github.io"
           "claude-usage@dvdstelt.github.io"
+          # Only installed on owhug-nb1 (see its configuration.nix)
+          "Battery-Health-Charging@maniacx.github.com"
         ];
         favorite-apps = [
           "org.gnome.Nautilus.desktop"
