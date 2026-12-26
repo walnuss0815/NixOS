@@ -10,7 +10,11 @@ This interview is the whole task. Don't start other planning or design skills (s
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
-Format a round like so:
+If you have OpenCode's `question` tool, ask the round only through it, in one call with one entry per question: header `Q<n> <title>` cut to 30 characters, the question text, your recommended answer as the first option with ` (Recommended)` at the end of its label, then the real alternatives. Put the reason for or trade-off of each option in its description. If there are no alternatives, the recommendation alone is enough; the user can type their own answer. Set `multiple: true` where several answers can apply.
+
+Never print the questions or their options in chat, neither before nor after the call. If a question needs background that doesn't fit in the dialog (findings, details, a code excerpt), post only that background before the call, labelled `Q<n>`. Skip it when the dialog says enough. Don't summarize the answers in chat afterwards.
+
+**Only if you don't have the `question` tool:** post the round in chat in this format and word each question so "yes" accepts your recommended answer. Never use this format when you have the tool.
 
 ```
 ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
@@ -23,10 +27,6 @@ Format a round like so:
 
 ➡️ <your recommended answer>
 ```
-
-If you have OpenCode's `question` tool, post the round as above, then ask the same round in one `question` call with one entry per question: header `Q<n> <title>` cut to 30 characters, a short question text, your recommended answer as the first option with ` (Recommended)` at the end of its label, then the real alternatives. If there are none, the recommendation alone is enough; the user can type their own answer. Set `multiple: true` where several answers can apply. Don't summarize the answers in chat afterwards.
-
-Without the tool, the user answers in chat: word each question so "yes" accepts your recommended answer.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
