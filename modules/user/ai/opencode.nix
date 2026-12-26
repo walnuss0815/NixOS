@@ -29,7 +29,7 @@ let
   ];
 
   # Model IDs for every agent below; bump here only.
-  opus = "anthropic/claude-opus-5-6";
+  opus = "claude-agent/opus";
 
   # Kernel-enforced (Landlock) sandbox profile for opencode. Modeled on
   # nono's own bundled "opencode" preset (see nono.sh/docs/cli/features/
@@ -291,8 +291,8 @@ in
     };
 
     settings = {
-      # Models per agent: Opus for planning and building (via
-      # opencode-claude-auth).
+      # Models per agent: Opus for planning and building (via the
+      # claude-agent provider below).
       agents = {
         plan.model = opus;
         build.model = opus;
@@ -513,6 +513,17 @@ in
         "anthropic" = {
           # The default 5m expires during pauses, forcing a full cache rewrite
           "settings"."cache"."ttl" = "1h";
+        };
+        # OpenCode's built-in Claude Agent provider: runs the installed
+        # claude binary, which makes the API calls on the Claude plan. It
+        # gets its own login folder inside the already granted opencode data
+        # dir, so ~/.claude stays outside the sandbox. Sign in once with
+        #   CLAUDE_CONFIG_DIR="$HOME/.local/share/opencode/claude" claude auth login
+        # then run /connect and pick "Claude Agent".
+        "claude-agent" = {
+          "settings" = {
+            "configDir" = "~/.local/share/opencode/claude";
+          };
         };
         "rpp-ai-proxy" = {
           "package" = "aisdk:@ai-sdk/openai-compatible";
