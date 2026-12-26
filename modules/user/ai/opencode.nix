@@ -243,6 +243,13 @@ let
           break
         fi
       done
+      # nono can't nest: its state dir is denied inside the sandbox. Already
+      # sandboxed, so start opencode directly.
+      if [ -n "''${NONO_CAP_FILE:-}" ]; then
+        exec env LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [ pkgs.libpulseaudio ]}" \
+          ${pkgs.opencode}/bin/opencode "$@"
+      fi
+
       # opencode's built-in attention sounds go through opentui's audio
       # engine, which dlopen()s libpulse.so.0. nono strips LD_LIBRARY_PATH
       # from the sandboxed environment, so set it inside via env; the nixpkgs
