@@ -143,13 +143,5 @@
       datasourceTemplate: 'npm',
       depNameTemplate: '@dietrichgebert/ponytail',
     },
-    {
-      customType: 'regex',
-      description: 'superpowers opencode plugin pin (git tag)',
-      managerFilePatterns: ['/^modules/user/ai/opencode\\.nix$/'],
-      matchStrings: ['"superpowers@git\\+https://github\\.com/obra/superpowers\\.git#(?<currentValue>v[^"]+)"'],
-      datasourceTemplate: 'github-tags',
-      depNameTemplate: 'obra/superpowers',
-    },
   ],
 }
