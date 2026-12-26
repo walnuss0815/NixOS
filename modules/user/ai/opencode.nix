@@ -45,8 +45,9 @@ let
   # without it, every bash-tool invocation of a store-packaged binary
   # fails with "directory is not readable inside the sandbox". Grants:
   # CWD (via --allow-cwd in the wrapper below), opencode's own XDG state/
-  # config/cache/data dirs, $TMPDIR (opencode writes editor-buffer/clipboard
-  # temp files with unpredictable names there). No other fixed
+  # config/cache/data dirs, ~/.claude (see the filesystem grants), $TMPDIR
+  # (opencode writes editor-buffer/clipboard temp files with unpredictable
+  # names there). No other fixed
   # directories are granted - add project-specific extras via a
   # ".opencode-sandbox.jsonc"/".json" file in the project root instead (see
   # the wrapper script below and `nono profile guide`).
@@ -90,19 +91,13 @@ let
         "$XDG_DATA_HOME/opencode"
         "$XDG_DATA_HOME/opentui"
         "$TMPDIR"
-      ];
-      # Single-file, not the whole ~/.claude directory: the
-      # opencode-claude-auth plugin (in the plugin list below) reads its
-      # Claude Code OAuth credentials from exactly this file on Linux
-      # (README: "~/.claude/.credentials.json (fallback, works on all
-      # platforms)") and rewrites it in place whenever it refreshes a
-      # near-expiry token - re-read every ~30s in-process for the whole
-      # session, so unlike the GitHub token this can't be moved to a
-      # one-shot pre-session hook. The rest of ~/.claude/ (other projects'
-      # conversation transcripts, daemon control key, session keys) stays
-      # outside the sandbox entirely.
-      allow_file = [
-        "$HOME/.claude/.credentials.json"
+        # Claude Code's login for the Anthropic provider. Claude Code
+        # replaces .credentials.json on every token refresh, and Landlock
+        # ties a single-file grant to the old inode, so it has to be the
+        # whole directory. This also exposes the transcripts of all
+        # projects, and a write to settings.json can add hooks that a
+        # claude started outside the sandbox would run.
+        "$HOME/.claude"
       ];
       # Read-only exceptions to the (required, otherwise unconditional)
       # deny_credentials group, which blocks all of ~/.ssh so an agent can
