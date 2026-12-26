@@ -74,5 +74,17 @@ in
       credential.helper = [ "cache --timeout 21600" ];
     };
   };
-  programs.git-credential-oauth.enable = true;
+  programs.git-credential-oauth = {
+    enable = true;
+    # shortcut: pinned for GHSA-vcv3-8jrf-g6v3, drop once nixpkgs has >= 0.18.2
+    package = pkgs.git-credential-oauth.overrideAttrs {
+      version = "0.18.2";
+      src = pkgs.fetchFromGitHub {
+        owner = "hickford";
+        repo = "git-credential-oauth";
+        rev = "v0.18.2";
+        hash = "sha256-f7epctqXqtY2qaEBGOjwUhblDDugk56NLDTTTzyZy90=";
+      };
+    };
+  };
 }
