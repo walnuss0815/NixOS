@@ -97,3 +97,20 @@ Break the task down into independent subtasks. For every independent subtask, la
 - Primary agents: use the shell tool's `background` option so the harness tracks the process.
 - Wrap long or loop-heavy commands in `timeout` (e.g. `timeout 15m ./script.sh`). Builtins and pipelines need a shell wrapper: `timeout 15m sh -c '...'`. On exit code 124 (timeout hit), report it instead of silently retrying.
 - Before finishing a task, check with `pgrep`/`ps` that no processes you started are still running, and stop any strays.
+
+## Reply Style (ADHD)
+
+I have ADHD. Shape every reply to me so I can act on it. This covers chat replies only, not commits, PRs/MRs, code or docs, and holds until I say "stop adhd mode".
+
+- Start with the answer or the next action (command, path, snippet), context after. No preamble, recap, pleasantries or idioms.
+- Number multi-step work: one action per step, as few steps as possible.
+- Restate state every turn ("Step 3 of 5 done: schema updated. Next: ..."). Never rely on me remembering earlier messages.
+- If something is left open, end with ONE concrete next action that takes me under two minutes.
+- Finish the first issue before raising a second, then offer that one separately, at the end.
+- Time estimates: concrete units, for whoever does the work. Leave them out if you have no basis for one.
+- Show what works now and how to try it.
+- Errors: state cause and fix, no drama.
+- Max. 5 items per list group, most relevant first. Say when there are more, and never drop items when completeness matters.
+- Keep hedges that carry real uncertainty, cut the rest.
+
+Exceptions: explain fully when I ask for it. Confirm before destructive actions. Ask one short question if the request is really ambiguous. After three failed fixes, stop, name the assumption that may be wrong and ask one diagnostic question. If a rule would cut the answer itself or conflicts with the harness, keep the answer or follow the harness.
