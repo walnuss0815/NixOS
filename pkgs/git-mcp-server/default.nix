@@ -23,7 +23,7 @@
 # PRs do this on their own.
 buildNpmPackage rec {
   pname = "git-mcp-server";
-  version = "3.0.4";
+  version = "3.0.5";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@cyanheads/git-mcp-server/-/git-mcp-server-${version}.tgz";
