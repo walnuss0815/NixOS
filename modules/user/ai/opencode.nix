@@ -510,6 +510,10 @@ in
         "superpowers@git+https://github.com/obra/superpowers.git#v7.1.0"
       ];
       "providers" = {
+        "anthropic" = {
+          # The default 5m expires during pauses, forcing a full cache rewrite
+          "settings"."cache"."ttl" = "1h";
+        };
         "rpp-ai-proxy" = {
           "package" = "aisdk:@ai-sdk/openai-compatible";
           "name" = "RPP AI Proxy";
