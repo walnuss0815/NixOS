@@ -19,7 +19,7 @@ python3.pkgs.buildPythonApplication rec {
     owner = "realiti4";
     repo = "claude-swap";
     tag = "v${version}";
-    hash = "sha256-Cxi0bJFiQA+P9o5O79I9ynvDrydKvZ6Ck5g7lLusM54=";
+    hash = "sha256-DrPH+qz5W9iWlq+CGiS7K+zhevUODag5ijAeChprmiE=";
   };
 
   build-system = with python3.pkgs; [ hatchling ];
