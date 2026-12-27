@@ -12,7 +12,7 @@
 
 python3.pkgs.buildPythonApplication rec {
   pname = "claude-swap";
-  version = "1.8.0";
+  version = "1.9.0";
   pyproject = true;
 
   src = fetchFromGitHub {
