@@ -11,6 +11,12 @@
 # top of that; nono is the actual security boundary
 # (in particular, the shell "*" allow rule below is safe precisely because
 # nono constrains what that shell can touch at the kernel level).
+#
+# Known, accepted gap: nono does not restrict connect() to Unix sockets here,
+# so the agent reaches the host's rootless Docker daemon (used for container
+# builds). That daemon runs outside the sandbox, so a container can mount
+# paths nono blocks. Other session sockets (D-Bus, systemd, rbw) are reachable
+# too. `linux.isolate.mounts` in the profile would hide them all.
 { pkgs, config, ... }:
 let
   # One permission rule. MCP tool rules always use resource "*".
@@ -47,7 +53,7 @@ let
   # CWD (via --allow-cwd in the wrapper below), opencode's own XDG state/
   # config/cache/data dirs, ~/.claude (see the filesystem grants), $TMPDIR
   # (opencode writes editor-buffer/clipboard temp files with unpredictable
-  # names there). No other fixed
+  # names there), and the shared package caches. No other fixed
   # directories are granted - add project-specific extras via a
   # ".opencode-sandbox.jsonc"/".json" file in the project root instead (see
   # the wrapper script below and `nono profile guide`).
@@ -98,6 +104,20 @@ let
         # projects, and a write to settings.json can add hooks that a
         # claude started outside the sandbox would run.
         "$HOME/.claude"
+        # Package caches shared with the host. Only the cache subdirs:
+        # ~/go/bin would let the agent plant binaries, and
+        # ~/.gradle/gradle.properties can hold credentials. The wrapper
+        # below creates them, since Landlock only grants existing paths.
+        "$HOME/.npm"
+        "$HOME/go/pkg"
+        "$HOME/.local/share/pnpm/store"
+        "$XDG_RUNTIME_DIR/pnpm-store-operation-locks-1000"
+        "$HOME/.gradle/.tmp"
+        "$HOME/.gradle/caches"
+        "$HOME/.gradle/daemon"
+        "$HOME/.gradle/native"
+        "$HOME/.gradle/notifications"
+        "$HOME/.gradle/wrapper"
       ];
       # Read-only exceptions to the (required, otherwise unconditional)
       # deny_credentials group, which blocks all of ~/.ssh so an agent can
@@ -193,11 +213,19 @@ let
       # point it at a throwaway one in the granted state dir; libpulse creates it.
       export PULSE_COOKIE="''${PULSE_COOKIE:-''${XDG_STATE_HOME:-$HOME/.local/state}/opencode/pulse-cookie}"
 
-      # Keep npm's cache inside the already-granted opencode cache dir. The
-      # node_runtime group only gives read access to ~/.npm, so plugin
-      # installs (Npm.add) would otherwise fail staging downloads in
-      # ~/.npm/_cacache/tmp. A pre-set npm_config_cache still wins.
-      export npm_config_cache="''${npm_config_cache:-''${XDG_CACHE_HOME:-$HOME/.cache}/opencode/npm}"
+      # Shared package caches (see the profile above): Landlock can only grant
+      # paths that exist at launch.
+      mkdir -p "$HOME"/{.npm,go/pkg,.local/share/pnpm/store} \
+        "$HOME"/.gradle/{.tmp,caches,daemon,native,notifications,wrapper} || true
+      pnpm_locks="''${XDG_RUNTIME_DIR:-}/pnpm-store-operation-locks-1000"
+      [ -d "$pnpm_locks" ] || mkdir -m 700 "$pnpm_locks" || true
+
+      # pnpm can't probe $HOME in the sandbox and would pick another store.
+      export pnpm_config_store_dir="''${pnpm_config_store_dir:-$HOME/.local/share/pnpm/store}"
+
+      # ~/.docker is denied (registry logins), but buildx needs a writable
+      # config dir. Only public images can be pulled this way.
+      export DOCKER_CONFIG="''${XDG_STATE_HOME:-$HOME/.local/state}/opencode/docker"
 
       # SQLite otherwise falls back to /var/tmp, which the sandbox denies.
       export SQLITE_TMPDIR="''${SQLITE_TMPDIR:-''${TMPDIR:-/tmp}}"
