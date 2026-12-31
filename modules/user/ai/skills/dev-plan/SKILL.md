@@ -5,7 +5,7 @@ description: 'Turn decisions, a spec or a ticket into an approved plan with mile
 
 # dev-plan
 
-Write a plan that a fresh session can carry out without this conversation and without asking the user. The result is `docs/development/plan.md` in the main checkout. Build nothing here.
+Write a plan that subagents can carry out without this conversation and without asking the user. The result is `docs/development/plan.md` in the main checkout. Build nothing before the approval.
 
 If your current agent may not write files (plan mode), say so right away and ask the user to switch.
 
@@ -66,14 +66,8 @@ Then show the plan in short form: goals, non-goals and anti-goals, how it works,
 
 Recommend the **current checkout** instead if the plan is one small package, the user wants to steer closely, the work needs files a new worktree lacks (ignored config, local database), or it builds on uncommitted changes. Say why.
 
-The approval covers commits on the run's branch, and pushing and the pull request if that is the end point. Merging and deploying are never part of it.
+Say in the question that the build starts right after the approval, in this session, with subagents. The approval covers that, commits on the run's branch, and pushing and the pull request if that is the end point. Merging and deploying are never part of it.
 
-## 5. Hand over
+## 5. Build
 
-Write the settings and `Approved: <date>` into the plan. End with its full path and this, ready to copy into a **new session** in the same directory:
-
-```
-/goal @dev-build Carry out <full path to plan.md>. Finished when every milestone of the run is done, or blocked with nothing unblocked left, and the final summary is written.
-```
-
-Mention that opening another OpenCode window pauses `/goal`; `/goal resume` continues it. Without `/goal`, `@dev-build` alone works too, but nothing restarts it if it stops early.
+Write the settings and `Approved: <date>` into the plan. Then load the skill `dev-build` and carry the plan out from this session: you coordinate, subagents do the work. Never ask the user to open a new session or paste a command. If the user wants only the plan, end with its full path.

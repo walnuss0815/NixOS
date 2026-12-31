@@ -1,6 +1,6 @@
 ---
 name: dev-build
-description: Carry out an approved docs/development/plan.md unattended with subagents, tests, reviews and a log. Use only when the user asks to build, continue or resume such a plan. Not without an approved plan.
+description: Carry out an approved docs/development/plan.md unattended with subagents, tests, reviews and a log. Use right after a plan is approved in dev-plan, or when the user asks to build, continue or resume one. Not without an approved plan.
 ---
 
 # dev-build
