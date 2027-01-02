@@ -15,7 +15,7 @@
 # hash together when updating.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gnome-shell-extension-forge";
-  version = "2026.12.0";
+  version = "2027.1.0";
 
   src = fetchurl {
     url = "https://github.com/jcrussell/forge/releases/download/v${finalAttrs.version}/forge%40jcrussell.github.io.zip";
