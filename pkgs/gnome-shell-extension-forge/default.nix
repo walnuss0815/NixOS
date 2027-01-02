@@ -19,7 +19,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/jcrussell/forge/releases/download/v${finalAttrs.version}/forge%40jcrussell.github.io.zip";
-    hash = "sha256-H+FgOPHC5vcdK/5ftvkQBnFnr/KyB6gOcgfSmEm3Of8=";
+    hash = "sha256-mgDKAyIn8MJE4jGgGzhnN9Lr6ySlss+M+HflMIIDjU4=";
   };
 
   nativeBuildInputs = [ unzip ];
