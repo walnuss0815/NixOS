@@ -387,6 +387,23 @@ in
           system = builtins.readFile ./agents/dev-tester.md;
           permissions = unattended ++ [ (tool "deny" "edit") ];
         };
+        # Used by the usability-review skill. Must not know more than a real
+        # user, so it can open only its screenshots and reach only the
+        # application (browser script, container, HTTP).
+        usability-tester = {
+          description = "Plays a user who tries to get one thing done with an application and reports where it was hard. Used by the usability-review skill.";
+          mode = "subagent";
+          model = sonnet;
+          system = builtins.readFile ./agents/usability-tester.md;
+          permissions = [
+            (tool "deny" "*")
+            (rule "allow" "external_directory" "/tmp/opencode/usability-review/*")
+            (rule "allow" "read" "/tmp/opencode/usability-review/*/browser/*.png")
+            (rule "allow" "shell" "bash */usability-review/scripts/browser.sh do *")
+            (rule "allow" "shell" "docker exec ur-*")
+            (rule "allow" "shell" "curl *")
+          ];
+        };
       };
 
       # Ordered rules, last match wins: each broad rule below comes before
@@ -711,6 +728,7 @@ in
       git-commit = ./skills/git-commit.md;
       security-audit = ./skills/security-audit;
       observability-audit = ./skills/observability-audit;
+      usability-review = ./skills/usability-review;
       # Idea -> plan -> unattended build, plus helpers. The model loads them
       # when their description fits; @mention starts them by hand.
       grill-me = ./skills/grill-me;
